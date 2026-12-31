@@ -17,8 +17,10 @@ FLOORS = {
     'scripts/check-release.py': 98,
     'scripts/npm_release.py': 80,
     'scripts/public_npm_smoke.py': 75,
+    'scripts/review_code.py': 85,
     'scripts/sync_version.py': 85,
     'scripts/validate_repo.py': 90,
+    'scripts/verify_repo_standards.py': 85,
 }
 report = json.load(open(sys.argv[1], encoding='utf-8'))['files']
 failed = False

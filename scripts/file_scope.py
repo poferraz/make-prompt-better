@@ -17,6 +17,10 @@ RUNTIME = frozenset({
 })
 REVIEW_DOCS = frozenset({
     'AGENTS.md', 'CLAUDE.md', 'SECURITY.md', 'pyproject.toml', '.coveragerc',
+    '.editorconfig', '.github/PULL_REQUEST_TEMPLATE.md',
+    '.github/ISSUE_TEMPLATE/bug_report.yml',
+    '.github/ISSUE_TEMPLATE/feature_request.yml',
+    '.github/ISSUE_TEMPLATE/config.yml',
     '.gitignore', '.gitattributes', '.github/dependabot.yml', '.github/coverage/package.json',
     'docs/testing.md', 'docs/benchmark-runs.md', 'docs/continuous-quality.md',
     'docs/installation.md', 'docs/compatibility.md', 'docs/releasing.md',

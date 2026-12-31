@@ -8,6 +8,20 @@ license = { text = "MIT" }
 authors = [
     { name = "Paulo Ferraz", email = "poferraz@users.noreply.github.com" },
 ]
+keywords = [
+    "prompt-engineering",
+    "prompt-compiler",
+    "agent-skills",
+    "context-engineering",
+    "harness-engineering",
+    "llm-evaluation",
+]
+
+[project.urls]
+Homepage = "https://make-prompt-better.vercel.app/"
+Repository = "https://github.com/poferraz/make-prompt-better"
+Issues = "https://github.com/poferraz/make-prompt-better/issues"
+Changelog = "https://github.com/poferraz/make-prompt-better/blob/main/CHANGELOG.md"
 
 [tool.ruff]
 line-length = 100
