@@ -1,13 +1,16 @@
 """Runtime and review boundaries must retain functional inputs, not work artifacts."""
 import importlib.util
-import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.npm_release import parse_npm_pack_json
 
 
 class FileScopeTests(unittest.TestCase):
@@ -37,6 +40,17 @@ class FileScopeTests(unittest.TestCase):
             subprocess.run(['git', 'add', '.'], cwd=root, check=True)
             tracked = subprocess.check_output(['git', 'ls-files'], cwd=root, text=True)
             self.assertEqual(tracked.splitlines(), ['.gitignore'])
+            (root / '.coverage').write_text('sqlite')
+            (root / '.coverage.worker1').write_text('sqlite')
+            (root / '.coveragerc').write_text('[run]\nbranch = True\n')
+            cov_ignored = subprocess.run(
+                ['git', 'check-ignore', '--stdin'],
+                cwd=root,
+                input='.coverage\n.coverage.worker1\n.coveragerc\n',
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(cov_ignored.stdout.splitlines(), ['.coverage', '.coverage.worker1'])
             self.assertIn('.private', self.scope.codeql_config(root)['paths-ignore'])
 
     def test_downstream_tools_are_reviewed_but_not_packaged(self):
@@ -91,7 +105,7 @@ class FileScopeTests(unittest.TestCase):
     def test_actual_npm_inventory_obeys_scope(self):
         packed = subprocess.run(['npm', 'pack', '--dry-run', '--ignore-scripts', '--json'],
                                 cwd=ROOT, capture_output=True, text=True, check=True)
-        files = json.loads(packed.stdout)[0]['files']
+        files = parse_npm_pack_json(packed.stdout)['files']
         unexpected = [f['path'] for f in files if not self.scope.included(f['path'], 'runtime')]
         self.assertEqual(unexpected, [])
 

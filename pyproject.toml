@@ -23,3 +23,7 @@ warn_unused_configs = true
 
 [tool.pytest.ini_options]
 testpaths = ["research/benchmark/v4", "tests"]
+
+[tool.make-prompt-better]
+published_version = "4.5.3"
+release_state = "released"

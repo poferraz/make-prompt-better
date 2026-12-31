@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -97,14 +98,44 @@ class GlobalInstallerTests(unittest.TestCase):
 
 class ReleaseCheckTests(unittest.TestCase):
     def test_each_release_surface_rejects_mismatch_or_missing_file(self):
-        surfaces = ['package.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
-                 'pyproject.toml', 'CITATION.cff', 'install.sh', 'CHANGELOG.md', 'README.md',
-                 'make-prompt-better/SKILL.md', 'AGENTS.md', 'CLAUDE.md',
-                 'make-prompt-better/references/domain-templates.md', 'docs/quickstart.md', 'docs/installation.md',
-                 'research/benchmark/v4/run_ollama_benchmarks.py']
-        files = surfaces + ['bin/cli.mjs',
-                 'scripts/lint-prompt.mjs', 'scripts/check-release.py']
-        version = json.loads((ROOT / 'package.json').read_text())['version']
+        spec = importlib.util.spec_from_file_location(
+            'sync_version', ROOT / 'scripts/sync_version.py'
+        )
+        sync_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sync_mod)
+        surfaces = [
+            'package.json',
+            '.claude-plugin/plugin.json',
+            '.claude-plugin/marketplace.json',
+            'pyproject.toml',
+            'CITATION.cff',
+            'install.sh',
+            'CHANGELOG.md',
+            'README.md',
+            'make-prompt-better/SKILL.md',
+            'AGENTS.md',
+            'CLAUDE.md',
+            'make-prompt-better/references/domain-templates.md',
+            'docs/quickstart.md',
+            'docs/installation.md',
+            'research/benchmark/v4/run_ollama_benchmarks.py',
+        ]
+        published_surfaces = {
+            'CHANGELOG.md',
+            'README.md',
+            'docs/quickstart.md',
+            'docs/installation.md',
+        }
+        files = surfaces + [
+            'bin/cli.mjs',
+            'scripts/lint-prompt.mjs',
+            'scripts/check-release.py',
+            'scripts/sync_version.py',
+        ]
+        package_version = json.loads((ROOT / 'package.json').read_text())['version']
+        published_version = sync_mod.parse_pyproject_metadata(
+            (ROOT / 'pyproject.toml').read_text()
+        )['published_version']
         with tempfile.TemporaryDirectory(prefix='release checks ') as tmp:
             root = Path(tmp)
             for name in files:
@@ -118,19 +149,25 @@ class ReleaseCheckTests(unittest.TestCase):
                 with self.subTest(name=name):
                     path = root / name
                     original = path.read_text()
-                    path.write_text(original.replace(version, '9.9.9'))
+                    target_version = (
+                        published_version if name in published_surfaces else package_version
+                    )
+                    path.write_text(original.replace(target_version, '9.9.9'))
                     self.assertNotEqual(check().returncode, 0, name)
                     path.write_text(original)
             # Secondary labels must agree even when other version labels are correct.
             for name, marker in [
-                ('make-prompt-better/SKILL.md', f'better v{version}]'),
-                ('README.md', f'--branch v{version}'),
-                ('docs/installation.md', f'--detach v{version}'),
+                ('make-prompt-better/SKILL.md', f'better v{package_version}]'),
+                ('README.md', f'--branch v{published_version}'),
+                ('docs/installation.md', f'--detach v{published_version}'),
             ]:
+                target_version = (
+                    published_version if name in published_surfaces else package_version
+                )
                 path = root / name
                 original = path.read_text()
                 self.assertIn(marker, original)
-                path.write_text(original.replace(marker, marker.replace(version, '9.9.9')))
+                path.write_text(original.replace(marker, marker.replace(target_version, '9.9.9')))
                 self.assertNotEqual(check().returncode, 0, f'stale secondary label in {name}')
                 path.write_text(original)
             for name in surfaces:
