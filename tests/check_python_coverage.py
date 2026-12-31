@@ -4,6 +4,7 @@ import sys
 
 FLOORS = {
     'lint_context.py': 68,
+    'research/benchmark/v4/acumen_eval.py': 85,
     'research/benchmark/v4/aggregate_results.py': 83,
     'research/benchmark/v4/blind_stats_engine.py': 87,
     'research/benchmark/v4/downstream_protocol.py': 85,

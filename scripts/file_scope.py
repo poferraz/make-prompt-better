@@ -28,6 +28,7 @@ REVIEW_DOCS = frozenset({
     'docs/downstream-evaluation.md',
     'research/benchmark/v4/routing_cases.json',
     'research/benchmark/v4/downstream_cases.json',
+    'research/benchmark/v4/acumen_smoke_tasks.json',
     'research/benchmark/v4/EVALUATION_PROMPT_V4.md',
     'research/benchmark/v4/checkpoint-migration-hashes.json',
 })
