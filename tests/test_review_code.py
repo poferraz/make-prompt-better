@@ -1,5 +1,7 @@
 """Review reports consume scoped source as data, never instructions or commands."""
+import contextlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -86,7 +88,7 @@ class ReviewTests(unittest.TestCase):
             output = Path(tmp) / 'report.json'
             args = ['review_code.py', '--model', 'reviewer', '--output', str(output)]
             with patch.object(sys, 'argv', args), patch.object(self.review, 'model_review',
-                     side_effect=RuntimeError('secret-provider-response')):
+                     side_effect=RuntimeError('secret-provider-response')), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(self.review.main(), 1)
             report = json.loads(output.read_text())
             self.assertEqual(report['status'], 'model-review-failed')
@@ -205,9 +207,11 @@ class ReviewTests(unittest.TestCase):
                 '--summary-markdown', str(summary_path), '--fail-on', 'high',
                 '--output', str(out_path),
             ]
-            with patch.object(sys, 'argv', args):
+            buf = io.StringIO()
+            with patch.object(sys, 'argv', args), contextlib.redirect_stdout(buf):
                 rc = self.review.main()
             self.assertEqual(rc, 1)
+            self.assertIn('::error file=scripts/sample.py,line=2', buf.getvalue())
             report = json.loads(out_path.read_text(encoding='utf-8'))
             self.assertEqual(report['status'], 'static-reviewed')
             self.assertEqual(len(report['findings']), 1)
