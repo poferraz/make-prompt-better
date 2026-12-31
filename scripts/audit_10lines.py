@@ -138,7 +138,9 @@ def resolve_target_file(
         raise AuditError(f'Path escapes repository root: {raw_path}') from exc
     if rel.parts[0] == '.git':
         raise AuditError(f'Git metadata files cannot be audited: {rel.as_posix()}')
-    if safe_ledger is not None and resolved == safe_ledger:
+    if safe_ledger is not None and resolved == Path(
+        os.path.abspath(_normalize_lexical_path(safe_ledger, base=safe_root))
+    ):
         raise AuditError('Ledger file cannot audit itself')
     return rel.as_posix(), resolved
 
@@ -638,7 +640,8 @@ def discover_changed_files(
         if (
             not lexical.is_symlink()
             and safe_ledger is not None
-            and Path(os.path.abspath(lexical)) == safe_ledger
+            and Path(os.path.abspath(lexical))
+            == Path(os.path.abspath(_normalize_lexical_path(safe_ledger, base=safe_root)))
         ):
             continue
         filtered.append(rel_path)

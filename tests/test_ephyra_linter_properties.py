@@ -6,7 +6,6 @@ import os
 import random
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -32,20 +31,27 @@ FILLER_LINES = (
     'State reversible defaults separately from blocking ambiguities.',
 )
 NEW_RULES = frozenset({'BUDGET-07', 'RUMINATION-08', 'SECRET-09', 'ANCHOR-10'})
+NODE_BATCH_SCRIPT = (
+    'import fs from "node:fs";'
+    'import { lintPromptText } from "./scripts/lint-prompt.mjs";'
+    'const items = JSON.parse(fs.readFileSync(0, "utf8"));'
+    'console.log(JSON.stringify(items.map((t, i) => lintPromptText(t, `case_${i}.md`))));'
+)
 
 
-def _run_node_lint_batch(texts: list[str], extra_args: list[str] | None = None) -> list[dict]:
-    with tempfile.TemporaryDirectory() as tmp:
-        paths = []
-        for idx, text in enumerate(texts):
-            p = Path(tmp) / f'case_{idx}.md'
-            p.write_text(text, encoding='utf-8')
-            paths.append(str(p))
-        cmd = ['node', str(LINT_MJS), '--json', *(extra_args or []), *paths]
-        proc = subprocess.run(cmd, cwd=ROOT, text=True, capture_output=True, timeout=20, check=False)
-        if proc.returncode not in (0, 1):
-            raise AssertionError(f'Unexpected node exit {proc.returncode}: {proc.stderr}')
-        return json.loads(proc.stdout)
+def _run_node_lint_batch(texts: list[str]) -> list[dict]:
+    proc = subprocess.run(
+        ['node', '--input-type=module', '-e', NODE_BATCH_SCRIPT],
+        cwd=ROOT,
+        input=json.dumps(texts),
+        text=True,
+        capture_output=True,
+        timeout=20,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(f'Unexpected node exit {proc.returncode}: {proc.stderr}')
+    return json.loads(proc.stdout)
 
 
 def _node_rule_set(text: str) -> frozenset[str]:
@@ -127,23 +133,27 @@ class EphyraLinterPropertyTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn('all 10 deterministic rules', proc.stdout)
 
-        with tempfile.TemporaryDirectory() as tmp:
-            bad = Path(tmp) / 'bad.md'
-            bad.write_text(RULE_SNIPPETS['SECRET-09'] + '\n' + RULE_SNIPPETS['ANCHOR-10'], encoding='utf-8')
-            res_fail = subprocess.run(
-                ['node', str(LINT_MJS), '--fail-on-findings', str(bad)],
-                cwd=ROOT, text=True, capture_output=True, timeout=20, check=False,
-            )
-            self.assertEqual(res_fail.returncode, 1)
-            self.assertIn('SECRET-09', res_fail.stdout)
-            self.assertIn('value redacted', res_fail.stdout)
-            self.assertNotIn('AKIAIOSFODNN7EXAMPLE', res_fail.stdout)
+        res_fail = subprocess.run(
+            ['node', str(LINT_MJS), '--fail-on-findings', str(FIXTURE_PATH)],
+            cwd=ROOT, text=True, capture_output=True, timeout=20, check=False,
+        )
+        self.assertEqual(res_fail.returncode, 1)
+        self.assertIn('SECRET-09', res_fail.stdout)
+        self.assertIn('value redacted', res_fail.stdout)
+        self.assertNotIn('AKIAIOSFODNN7EXAMPLE', res_fail.stdout)
 
-        for doc in ('AGENTS.md', 'CLAUDE.md', 'make-prompt-better/SKILL.md'):
+        docs = ('AGENTS.md', 'CLAUDE.md', 'make-prompt-better/SKILL.md')
+        res_clean = subprocess.run(
+            ['node', str(LINT_MJS), '--json', *(str(ROOT / d) for d in docs)],
+            cwd=ROOT, text=True, capture_output=True, timeout=20, check=False,
+        )
+        self.assertEqual(res_clean.returncode, 0, res_clean.stderr)
+        parsed_clean = json.loads(res_clean.stdout)
+        for doc, node_res in zip(docs, parsed_clean):
             with self.subTest(doc=doc):
                 text = (ROOT / doc).read_text(encoding='utf-8')
                 self.assertEqual(_py_new_rule_set(text), frozenset())
-                self.assertEqual(_node_rule_set(text), frozenset())
+                self.assertEqual(frozenset(f['rule'] for f in node_res['findings']), frozenset())
 
 
 if __name__ == '__main__':
