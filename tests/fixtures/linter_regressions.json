@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "reg-clean-contract",
+      "text": "# Contract\n- Run `pytest` and `./install.sh`.\n- Hard invariant: schema under 500 lines.\n- Trap: avoid stale cache reads.\n- Anchor: `lint_context.py`.\nTRACEABILITY SELF-CHECK: verified.",
+      "expected_rules": []
+    },
+    {
+      "id": "reg-budget-07",
+      "text": "Fix auth. You have a strict budget of 900 tokens and must count your own tokens.",
+      "expected_rules": ["BUDGET-07"]
+    },
+    {
+      "id": "reg-rumination-08",
+      "text": "Solve concurrency bug. Limit your internal thinking to at most 25 words.",
+      "expected_rules": ["RUMINATION-08"]
+    },
+    {
+      "id": "reg-secret-09-redacted",
+      "text": "Use token AKIAIOSFODNN7EXAMPLE in config.",
+      "expected_rules": ["SECRET-09"]
+    },
+    {
+      "id": "reg-anchor-10-unmasked",
+      "text": "Brainstorm new fintech ideas like Uber for accountants.",
+      "expected_rules": ["ANCHOR-10"]
+    },
+    {
+      "id": "reg-anchor-10-suppressed-by-deanchor",
+      "text": "[DE-ANCHOR]\nBrainstorm new fintech ideas like Uber for accountants.",
+      "expected_rules": []
+    },
+    {
+      "id": "reg-false-positive-guidance-prose",
+      "text": "Avoid fixed thinking-word caps and keep token/turn limits in external harness config. [DE-ANCHOR] separates problem structure from cliches.",
+      "expected_rules": []
+    }
+  ]
+}

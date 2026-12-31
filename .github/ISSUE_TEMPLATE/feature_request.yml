@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a prompt-compilation, research, linter, installer, or evaluation improvement.
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Limitation
+      description: Which day-to-day workflow or empirical failure pattern does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Change
+      description: Describe the smallest reviewable change, including any research paper citation or acceptance check.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and Trade-Offs
+      description: What simpler options or token/maintenance trade-offs were considered?
+    validations:
+      required: false

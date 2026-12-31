@@ -33,7 +33,7 @@ To contribute a new domain certificate template:
    - **FORMAL CONCLUSION**: Must reference traces and remain goal-blind (per Cao, Jiang & Xu, 2026)
    - **REMEDIATION / NEXT ACTION** and **TRACEABILITY SELF-CHECK** blocks
    - **Persona guidance line**: State whether to OMIT, use MINIMAL, or use FULL persona (per PRISM: Hu, Rostami & Thomason, 2026)
-3. The current contract requires exactly 12 templates. Propose additions in an issue first; an accepted expansion must update the count in the skill, agent contracts, and validation rules together.
+3. The current contract requires exactly 14 templates. Propose additions in an issue first; an accepted expansion must update the count in the skill, agent contracts, and validation rules together.
 4. Add a before/after example in `make-prompt-better/references/examples.md` if the domain is commonly used
 5. Verify: numbered identifiers present, authority framing used, goal-blind conclusion, persona guidance stated
 

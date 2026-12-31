@@ -13,6 +13,8 @@ from unittest.mock import patch
 import urllib.error
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location('npm_release', ROOT / 'scripts/npm_release.py')
 release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(release)
@@ -209,7 +211,7 @@ class ActualPackageTests(unittest.TestCase):
             packed = subprocess.run(['npm', 'pack', '--ignore-scripts', '--json', '--pack-destination', str(base)],
                                     cwd=source, env=env, capture_output=True, text=True, timeout=60)
             self.assertEqual(packed.returncode, 0, packed.stderr)
-            metadata = json.loads(packed.stdout)[0]
+            metadata = release.parse_npm_pack_json(packed.stdout)
             paths = {item['path'] for item in metadata['files']}
             self.assertFalse({'.npmrc', '.env', '.private/nested/private.json'} & paths)
             archive = base / metadata['filename']
@@ -276,3 +278,82 @@ class TokenCheckOutputTests(unittest.TestCase):
                 logged = result.stdout + result.stderr + (root / 'summary.md').read_text()
                 self.assertIn(message, logged)
                 self.assertNotIn(sentinel, logged)
+
+
+class NpmPackJsonParserTests(unittest.TestCase):
+    def test_accepts_single_element_list_and_keyed_dict_formats(self):
+        entry = {
+            'name': 'make-prompt-better',
+            'version': '4.5.3',
+            'filename': 'make-prompt-better-4.5.3.tgz',
+        }
+        self.assertEqual(release.parse_npm_pack_json(json.dumps([entry])), entry)
+        self.assertEqual(
+            release.parse_npm_pack_json(json.dumps({'make-prompt-better': entry})), entry
+        )
+
+    def test_accepts_expected_name_none_for_list_and_dict(self):
+        named = {'name': 'custom-pkg', 'filename': 'custom-1.0.0.tgz'}
+        nameless = {'filename': 'custom-1.0.0.tgz'}
+        self.assertEqual(
+            release.parse_npm_pack_json(json.dumps([named]), expected_name=None), named
+        )
+        self.assertEqual(
+            release.parse_npm_pack_json(json.dumps([nameless]), expected_name=None), nameless
+        )
+        self.assertEqual(
+            release.parse_npm_pack_json(json.dumps({'custom-pkg': named}), expected_name=None),
+            named,
+        )
+        self.assertEqual(
+            release.parse_npm_pack_json(json.dumps({'custom-pkg': nameless}), expected_name=None),
+            nameless,
+        )
+
+    def test_rejects_identity_mismatches_empty_and_multi_entry_payloads(self):
+        entry = {'name': 'make-prompt-better', 'version': '4.5.3'}
+        identity_cases = [
+            ('[]', release.NAME),
+            ('{}', release.NAME),
+            (json.dumps([entry, entry]), release.NAME),
+            (json.dumps({'make-prompt-better': entry, 'extra': entry}), release.NAME),
+            (json.dumps({'make-prompt-better': {'name': 'other-pkg'}}), release.NAME),
+            (json.dumps({'pkg-a': {'name': 'pkg-b'}}), None),
+            (json.dumps({'pkg-a': {'name': None}}), None),
+            (json.dumps([{'name': 'other-pkg'}]), release.NAME),
+            (json.dumps([{'version': '4.5.3'}]), release.NAME),
+            (json.dumps({'other-pkg': {'name': 'other-pkg'}}), release.NAME),
+            (json.dumps({'make-prompt-better': {'version': '4.5.3'}}), release.NAME),
+        ]
+        for raw, expected_name in identity_cases:
+            with self.subTest(raw=raw, expected_name=expected_name):
+                with self.assertRaisesRegex(
+                    ValueError, 'Unexpected package identity from npm pack'
+                ):
+                    release.parse_npm_pack_json(raw, expected_name=expected_name)
+
+    def test_rejects_non_string_malformed_json_primitives_and_non_dict_entries(self):
+        invalid_cases = [
+            None,
+            123,
+            b'[]',
+            [],
+            {},
+            '',
+            '{',
+            'not json',
+            '[123]',
+            '[null]',
+            '["str"]',
+            '{"make-prompt-better": 123}',
+            '{"make-prompt-better": null}',
+            '123',
+            'null',
+            'true',
+            '"str"',
+        ]
+        for raw in invalid_cases:
+            with self.subTest(raw=raw):
+                with self.assertRaisesRegex(ValueError, 'Invalid npm pack response'):
+                    release.parse_npm_pack_json(raw)
+

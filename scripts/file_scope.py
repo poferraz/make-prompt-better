@@ -17,6 +17,10 @@ RUNTIME = frozenset({
 })
 REVIEW_DOCS = frozenset({
     'AGENTS.md', 'CLAUDE.md', 'SECURITY.md', 'pyproject.toml', '.coveragerc',
+    '.editorconfig', '.github/PULL_REQUEST_TEMPLATE.md',
+    '.github/ISSUE_TEMPLATE/bug_report.yml',
+    '.github/ISSUE_TEMPLATE/feature_request.yml',
+    '.github/ISSUE_TEMPLATE/config.yml',
     '.gitignore', '.gitattributes', '.github/dependabot.yml', '.github/coverage/package.json',
     'docs/testing.md', 'docs/benchmark-runs.md', 'docs/continuous-quality.md',
     'docs/installation.md', 'docs/compatibility.md', 'docs/releasing.md',
@@ -24,6 +28,7 @@ REVIEW_DOCS = frozenset({
     'docs/downstream-evaluation.md',
     'research/benchmark/v4/routing_cases.json',
     'research/benchmark/v4/downstream_cases.json',
+    'research/benchmark/v4/acumen_smoke_tasks.json',
     'research/benchmark/v4/EVALUATION_PROMPT_V4.md',
     'research/benchmark/v4/checkpoint-migration-hashes.json',
 })

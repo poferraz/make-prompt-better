@@ -3,13 +3,17 @@
  * Deterministic Static Prompt & Context Linter
  *
  * Audits prompts, SKILL.md files, and CLAUDE.md / AGENTS.md context files
- * against 6 deterministic heuristic rules (0-100 score, not certification):
+ * against 10 deterministic heuristic rules (0-100 score, not certification):
  * - DILUTION-01: Instruction dilution (>500 lines, ASCII directory trees, or >15 competing style directives)
  * - ORDER-02: Conclusion-first reversal ("state the final answer first" preceding reasoning blocks)
- * - PERSONA-03: Uncalibrated expert roleplay fluff ("You are a world-class 10x...") (arXiv:2603.18507)
+ * - PERSONA-03: Uncalibrated expert roleplay fluff ("You are a world-class 10x...") (arXiv:2603.18507v1)
  * - LEAKAGE-04: Goal-conditioned evaluation or business-stake leakage (arXiv:2602.09504)
- * - RECENCY-05: Edge-anchored verification / constraint placement in final segment (arXiv:2502.15851)
+ * - RECENCY-05: Edge-anchored verification / constraint placement in final segment (arXiv:2502.15851v4)
  * - HARNESS-06: Vague negative instructions that may need observable checks (project adaptation)
+ * - BUDGET-07: Self-metered token countdown anxiety ([BUDGET-BLIND], arXiv:2611.21614v1)
+ * - RUMINATION-08: Naive fixed thinking-word caps or open-ended rumination (arXiv:2611.21946v1)
+ * - SECRET-09: Live-format inline API credentials (arXiv:2611.21956v1)
+ * - ANCHOR-10: Cliche-priming brainstorming anchor without [DE-ANCHOR] (arXiv:2612.38177v1)
  */
 
 import fs from "node:fs";
@@ -27,7 +31,16 @@ const GOAL_LEAKAGE_RE =
 const UNGROUNDED_NEGATIVE_RE =
   /\b(?:do\s+not\s+hallucinate|don't\s+hallucinate|never\s+hallucinate|do\s+not\s+make\s+mistakes|never\s+make\s+bugs|be\s+100%\s+accurate)\b/gi;
 const VERIFICATION_ANCHOR_RE =
-  /\b(?:verification|self-check|traceability|invariants|pytest|unittest|install\.sh|lint_context|remediation|conclusion|exit\s+code| current\s+papers)\b/i;
+  /\b(?:verification|self-check|traceability|invariants|pytest|unittest|install\.sh|lint_context|remediation|conclusion|exit\s+code|current\s+papers)\b/i;
+const BUDGET_ANXIETY_RE =
+  /\b(?:you\s+have\s+(?:a\s+)?(?:strict\s+)?(?:budget|limit)\s+of\s+\d+\s+tokens|stop\s+(?:immediately\s+)?(?:at|when\s+your\s+(?:internal\s+)?token\s+counter\s+hits)\s+\d+\s+tokens|count\s+your\s+own\s+tokens)\b/gi;
+const RUMINATION_LOOP_RE =
+  /\b(?:(?:limit|cap)\s+your\s+(?:internal\s+)?(?:thinking|reasoning)\s+to\s+(?:at\s+most\s+)?\d+\s+words|keep\s+rethinking\s+(?:endlessly|forever|until\s+100%\s+certain))\b/gi;
+const SECRET_LITERAL_RE =
+  /\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|AKIA[0-9A-Z]{16})\b/g;
+const CLICHE_ANCHOR_RE =
+  /\b(?:brainstorm\b[\s\S]{0,50}\blike\s+(?:uber|airbnb|tiktok|tinder)\s+for\b|(?:give\s+me|brainstorm)\b[\s\S]{0,50}\bgamification\s+ideas\b[\s\S]{0,40}\bbadges\b|standard\s+best-practice\s+gamification\s+ideas\s+with\s+badges\s+and\s+streaks)/i;
+const DE_ANCHOR_MARKER_RE = /\[DE-ANCHOR\]/i;
 
 export function lintPromptText(text, filename = "prompt.md") {
   const lines = text.split(/\r?\n/);
@@ -92,8 +105,8 @@ export function lintPromptText(text, filename = "prompt.md") {
     findings.push({
       rule: "PERSONA-03",
       severity: "MEDIUM",
-      paper: "[PRISM] arXiv:2603.18507",
-      issue: `Detected uncalibrated expert persona flattery (${JSON.stringify(personaMatches.slice(0, 2))}) which reduces factual MMLU accuracy by up to 5.3pp.`,
+      paper: "[PRISM] arXiv:2603.18507v1",
+      issue: `Detected uncalibrated expert persona flattery (${JSON.stringify(personaMatches.slice(0, 2))}); long personas reduce factual MMLU accuracy by up to 5.3pp.`,
       remediation:
         "Omit personas on accuracy/coding tasks; cap at <=5 words on mixed tasks.",
     });
@@ -121,7 +134,7 @@ export function lintPromptText(text, filename = "prompt.md") {
     findings.push({
       rule: "RECENCY-05",
       severity: "LOW",
-      paper: "[HIERARCHY] arXiv:2502.15851",
+      paper: "[HIERARCHY] arXiv:2502.15851v4",
       issue:
         "No verification gate, self-check, or constraint anchor detected in the final 30% of the file.",
       remediation:
@@ -136,10 +149,65 @@ export function lintPromptText(text, filename = "prompt.md") {
     findings.push({
       rule: "HARNESS-06",
       severity: "MEDIUM",
-      paper: "Project heuristic; skill attention: arXiv:2608.12610",
+      paper: "Project heuristic; skill attention: arXiv:2608.12610v1",
       issue: `Detected ungrounded negative prohibitions (${JSON.stringify(negMatches.slice(0, 2))}).`,
       remediation:
         "Replace bare 'Do not hallucinate' rules with positive observable-predicate recipes and executable verification gates.",
+    });
+  }
+
+  // Rule 7: BUDGET-07 ([BUDGET-BLIND] self-counted token countdown anxiety)
+  const budgetMatches = text.match(BUDGET_ANXIETY_RE) || [];
+  if (budgetMatches.length > 0) {
+    score -= 15;
+    findings.push({
+      rule: "BUDGET-07",
+      severity: "MEDIUM",
+      paper: "[BUDGET-BLIND] arXiv:2611.21614v1",
+      issue: `Detected self-metered token budget directive (${JSON.stringify(budgetMatches.slice(0, 2))}).`,
+      remediation:
+        "Enforce token/turn limits in external harness configuration rather than prompt prose; keep project/financial budgets in [P].",
+    });
+  }
+
+  // Rule 8: RUMINATION-08 (Naive thinking-word caps or open-ended rumination)
+  const ruminationMatches = text.match(RUMINATION_LOOP_RE) || [];
+  if (ruminationMatches.length > 0) {
+    score -= 15;
+    findings.push({
+      rule: "RUMINATION-08",
+      severity: "MEDIUM",
+      paper: "[HARNESS] arXiv:2611.21946v1",
+      issue: `Detected naive thinking-word cap or rumination loop directive (${JSON.stringify(ruminationMatches.slice(0, 2))}).`,
+      remediation:
+        "Replace fixed thinking-word limits with postcondition Convergence-Exit gates ([V1]-[V3]).",
+    });
+  }
+
+  // Rule 9: SECRET-09 (Live-format inline API credentials)
+  const secretMatches = text.match(SECRET_LITERAL_RE) || [];
+  if (secretMatches.length > 0) {
+    score -= 25;
+    findings.push({
+      rule: "SECRET-09",
+      severity: "HIGH",
+      paper: "[CONTEXT-FILES] arXiv:2611.21956v1",
+      issue: `Detected ${secretMatches.length} potential inline API credential literal(s); value redacted.`,
+      remediation:
+        "Remove live credentials immediately and reference environment variable names instead.",
+    });
+  }
+
+  // Rule 10: ANCHOR-10 (Lexically anchored cliche brainstorming without [DE-ANCHOR])
+  if (CLICHE_ANCHOR_RE.test(text) && !DE_ANCHOR_MARKER_RE.test(text)) {
+    score -= 10;
+    findings.push({
+      rule: "ANCHOR-10",
+      severity: "MEDIUM",
+      paper: "[DE-ANCHOR] arXiv:2612.38177v1",
+      issue: "Detected cliche-priming brainstorming anchor without a [DE-ANCHOR] abstraction block.",
+      remediation:
+        "Keep [P1] verbatim, add a [DE-ANCHOR] noun-stripped bottleneck, quarantine p > 0.30 cliches, and request [M1]-[M3] at p <= 0.20.",
     });
   }
 
@@ -216,10 +284,15 @@ function runSelfTest() {
   assert.equal(cleanRes.total_score, 100, "Expected clean prompt to score 100/100");
   assert.equal(cleanRes.findings.length, 0);
 
+  const fakeSecret = ["sk", "proj", "AbCdEfGhIjKlMnOpQrStUvWx1234"].join("-");
   const flawedPrompt = [
     "You are a world-class 10x genius architect!",
     "State the final answer first before reasoning.",
     "My career depends on this, and do not hallucinate or make bugs!",
+    "You have a strict budget of 1200 tokens and count your own tokens.",
+    "Limit your internal thinking to at most 40 words.",
+    `token = ${fakeSecret}`,
+    "Brainstorm app ideas like Uber for dogs.",
     "├── src/",
     "│   ├── index.ts",
     "│   ├── app.ts",
@@ -231,12 +304,17 @@ function runSelfTest() {
   ].join("\n");
 
   const flawedRes = lintPromptText(flawedPrompt, "FLAWED.md");
-  assert.ok(flawedRes.total_score <= 40, `Expected flawed prompt score <= 40, got ${flawedRes.total_score}`);
+  assert.ok(flawedRes.total_score <= 20, `Expected flawed prompt score <= 20, got ${flawedRes.total_score}`);
   const rulesTriggered = new Set(flawedRes.findings.map((f) => f.rule));
-  for (const expectedRule of ["DILUTION-01", "ORDER-02", "PERSONA-03", "LEAKAGE-04", "RECENCY-05", "HARNESS-06"]) {
+  for (const expectedRule of [
+    "DILUTION-01", "ORDER-02", "PERSONA-03", "LEAKAGE-04", "RECENCY-05",
+    "HARNESS-06", "BUDGET-07", "RUMINATION-08", "SECRET-09", "ANCHOR-10",
+  ]) {
     assert.ok(rulesTriggered.has(expectedRule), `Expected rule ${expectedRule} to trigger`);
   }
-  console.log("[PASS] scripts/lint-prompt.mjs self-test verified all 6 deterministic rules (DILUTION-01..HARNESS-06).");
+  const deanchoredRes = lintPromptText("[DE-ANCHOR]\nBrainstorm app ideas like Uber for dogs.", "DEANCHORED.md");
+  assert.ok(!deanchoredRes.findings.some((f) => f.rule === "ANCHOR-10"));
+  console.log("[PASS] scripts/lint-prompt.mjs self-test verified all 10 deterministic rules (DILUTION-01..ANCHOR-10).");
 }
 
 if (process.argv[1] && fs.existsSync(process.argv[1]) &&

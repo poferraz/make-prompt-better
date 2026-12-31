@@ -94,6 +94,10 @@ jobs:
           python -m coverage run -a -m unittest discover -s tests -p test_public_npm_smoke.py -v
           python -m coverage run -a -m unittest discover -s tests -p test_file_scope.py -v
           python -m coverage run -a -m unittest discover -s tests -p test_review_code.py -v
+          python -m coverage run -a -m unittest discover -s tests -p test_audit_10lines.py -v
+          python -m coverage run -a -m unittest discover -s tests -p test_sync_version.py -v
+          python -m coverage run -a -m unittest discover -s tests -p test_verify_repo_standards.py -v
+          python -m coverage run -a -m unittest discover -s tests -p test_ephyra_linter_properties.py -v
           python -m coverage xml -o .private/test-artifacts/coverage.xml
           python -m coverage json -o .private/test-artifacts/coverage.json
           python tests/check_python_coverage.py .private/test-artifacts/coverage.json | tee .private/test-artifacts/module-coverage.txt

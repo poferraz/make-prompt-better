@@ -100,7 +100,7 @@ class PublicRegistrySmokeTests(unittest.TestCase):
                                 cwd=ROOT, env=env, capture_output=True, text=True, timeout=60)
         if packed.returncode:
             raise RuntimeError(packed.stderr)
-        result = json.loads(packed.stdout)[0]
+        result = smoke.release.parse_npm_pack_json(packed.stdout)
         cls.archive = (root / result["filename"]).read_bytes()
         cls.metadata = json.loads((ROOT / "package.json").read_text())
         cls.tag = "v" + cls.metadata["version"]
@@ -195,6 +195,47 @@ class PublicRegistrySmokeTests(unittest.TestCase):
         with patch.object(smoke, "exercise_installation", side_effect=AssertionError("executed package")):
             with self.assertRaisesRegex(ValueError, "npm command failed"):
                 smoke.public_smoke(self.tag, registry.integrity, _registry=url)
+
+    def test_pack_metadata_validation_handles_list_dict_and_malformed_responses(self):
+        version = self.metadata["version"]
+        valid_integrity = "sha512-" + base64.b64encode(hashlib.sha512(self.archive).digest()).decode()
+        bad_cases = [
+            (
+                json.dumps([{"name": "make-prompt-better", "version": "0.0.1", "filename": "a.tgz"}]),
+                "Unexpected package identity from npm pack",
+            ),
+            (
+                json.dumps({"make-prompt-better": {"name": "make-prompt-better", "version": version}}),
+                "Invalid npm pack response",
+            ),
+            (
+                json.dumps([{"name": "make-prompt-better", "version": version, "filename": ""}]),
+                "Unsafe npm archive filename",
+            ),
+            (
+                json.dumps([{"name": "make-prompt-better", "version": version, "filename": ".."}]),
+                "Unsafe npm archive filename",
+            ),
+            (
+                json.dumps([{"name": "make-prompt-better", "version": version, "filename": "../a.tgz"}]),
+                "Unsafe npm archive filename",
+            ),
+            (
+                json.dumps([{"name": "make-prompt-better", "version": version, "filename": "a\\b.tgz"}]),
+                "Unsafe npm archive filename",
+            ),
+            (
+                json.dumps([{"name": "make-prompt-better", "version": version, "filename": 123}]),
+                "Unsafe npm archive filename",
+            ),
+        ]
+        for fake_output, expected_pattern in bad_cases:
+            with self.subTest(fake_output=fake_output):
+                with patch.object(smoke, "run", return_value=fake_output), patch.object(
+                    smoke.release, "inspect_archive", side_effect=AssertionError("inspected")
+                ):
+                    with self.assertRaisesRegex(ValueError, expected_pattern):
+                        smoke.public_smoke(self.tag, valid_integrity)
 
 
 if __name__ == "__main__":

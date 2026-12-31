@@ -3,7 +3,6 @@
 import argparse
 import base64
 import binascii
-import hashlib
 import hmac
 import json
 import os
@@ -132,18 +131,18 @@ def public_smoke(tag, expected_integrity, *, _registry=release.REGISTRY):
         name = f"{release.NAME}@{version}"
         output = run(["npm", "pack", name, "--ignore-scripts", "--json", "--pack-destination", str(pack),
                       "--registry", _registry], cwd=project, env=pack_env)
-        try:
-            metadata = json.loads(output)
-            if len(metadata) != 1 or metadata[0].get("name") != release.NAME or metadata[0].get("version") != version:
-                raise ValueError("Unexpected package identity from npm pack")
-            filename = metadata[0]["filename"]
-            if not isinstance(filename, str) or Path(filename).name != filename:
-                raise ValueError("Unsafe npm archive filename")
-            archive = pack / filename
-        except (TypeError, KeyError, IndexError, json.JSONDecodeError) as exc:
-            raise ValueError("Invalid npm pack response") from exc
+        entry = release.parse_npm_pack_json(output, expected_name=release.NAME)
+        if entry.get("version") != version:
+            raise ValueError("Unexpected package identity from npm pack")
+        if "filename" not in entry:
+            raise ValueError("Invalid npm pack response")
+        filename = entry["filename"]
+        if (not isinstance(filename, str) or not filename or filename in {".", ".."}
+                or Path(filename).name != filename or "/" in filename or "\\" in filename):
+            raise ValueError("Unsafe npm archive filename")
+        archive = pack / filename
         checked = release.inspect_archive(archive, tag)
-        reported_integrity = metadata[0].get("integrity")
+        reported_integrity = entry.get("integrity")
         if (not isinstance(reported_integrity, str) or
                 not hmac.compare_digest(checked["integrity"], expected_integrity) or
                 not hmac.compare_digest(reported_integrity, expected_integrity)):

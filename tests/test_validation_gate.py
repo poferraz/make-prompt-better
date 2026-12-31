@@ -123,10 +123,10 @@ class StructuralGateTests(unittest.TestCase):
             skill.write_text(original)
             templates = root / 'make-prompt-better/references/domain-templates.md'
             original_templates = templates.read_text()
-            templates.write_text(original_templates + '\n```markdown\n## 13. Example heading inside a prompt\n```\n')
+            templates.write_text(original_templates + '\n```markdown\n## 15. Example heading inside a prompt\n```\n')
             self.assertIn('VALIDATED OK', validator.validate(root))
             templates.write_text(original_templates)
-            templates.write_text(original_templates + '\n## 13. Extra template\n')
+            templates.write_text(original_templates + '\n## 15. Extra template\n')
             with self.assertRaises(ValueError):
                 validator.validate(root)
             templates.write_text(original_templates)

@@ -5,12 +5,16 @@ import pty
 import re
 import select
 import subprocess
+import sys
 import tempfile
 import unittest
 
 from terminal_session import terminal_session
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.npm_release import parse_npm_pack_json
 
 
 def run(*args, cwd=ROOT, env=None):
@@ -267,7 +271,7 @@ class PackageTests(unittest.TestCase):
             env = dict(os.environ, npm_config_cache=str(Path(tmp) / 'npm-cache'))
             packed = run('npm', 'pack', '--json', '--pack-destination', tmp, env=env)
             self.assertEqual(packed.returncode, 0, packed.stderr)
-            metadata = json.loads(packed.stdout)[0]
+            metadata = parse_npm_pack_json(packed.stdout)
             names = {item['path'] for item in metadata['files']}
             for required in ['bin/cli.mjs', 'install.sh', 'lint_context.py', 'scripts/lint-prompt.mjs', 'make-prompt-better/SKILL.md']:
                 self.assertIn(required, names)

@@ -47,6 +47,32 @@ def validate_tag(tag):
     return tag[1:]
 
 
+def parse_npm_pack_json(raw_output, expected_name=NAME):
+    if not isinstance(raw_output, str):
+        raise ValueError('Invalid npm pack response')
+    try:
+        payload = json.loads(raw_output)
+    except json.JSONDecodeError as exc:
+        raise ValueError('Invalid npm pack response') from exc
+    if isinstance(payload, list):
+        require(len(payload) == 1, 'Unexpected package identity from npm pack')
+        entry = payload[0]
+        require(isinstance(entry, dict), 'Invalid npm pack response')
+    elif isinstance(payload, dict):
+        require(len(payload) == 1, 'Unexpected package identity from npm pack')
+        (key, entry), = payload.items()
+        require(isinstance(entry, dict), 'Invalid npm pack response')
+        require(expected_name is None or key == expected_name,
+                'Unexpected package identity from npm pack')
+        require('name' not in entry or entry['name'] == key,
+                'Unexpected package identity from npm pack')
+    else:
+        raise ValueError('Invalid npm pack response')
+    if expected_name is not None:
+        require(entry.get('name') == expected_name, 'Unexpected package identity from npm pack')
+    return entry
+
+
 def validate_release(tag, commit, release, runs):
     version = validate_tag(tag)
     require(re.fullmatch('[0-9a-f]{40}', commit), 'Invalid source commit')

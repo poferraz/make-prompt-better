@@ -33,19 +33,30 @@ jobs:
           python-version: '3.12'
       - name: Record scoped source inventory
         run: python3 scripts/review_code.py --output .private/quality-artifacts/scope.json
+      - name: Run zero-cost 10-line-window static code review
+        run: |
+          python3 scripts/review_code.py \
+            --static-review \
+            --offset "${{ github.run_number }}" \
+            --emit-github-annotations \
+            --summary-markdown "$GITHUB_STEP_SUMMARY" \
+            --fail-on high \
+            --output .private/quality-artifacts/static-review.json
+      - name: Verify repository standards (repo-factory aligned)
+        run: python3 scripts/verify_repo_standards.py --check-out .private/quality-artifacts/repo-standards.md
       - name: Check shell syntax
         run: for path in install.sh scripts/*.sh; do bash -n "$path"; done
       - name: Check workflow syntax
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@03d0035246f3e81f36aed592ffb4bebf33a03106
           "$(go env GOPATH)/bin/actionlint" -shellcheck=''
-      - name: Upload scope report
+      - name: Upload review reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: review-scope-${{ github.run_id }}-${{ github.run_attempt }}
           include-hidden-files: true
-          path: .private/quality-artifacts/scope.json
+          path: .private/quality-artifacts/
           retention-days: 30
 
   security:

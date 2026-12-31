@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "provenance": "Non-confidential public smoke fixtures for acumen_eval.py CI verification.",
+  "tasks": [
+    {
+      "id": "smoke-vibe-01",
+      "family_id": "fam-smoke-vibe",
+      "split": "train",
+      "stratum": "A_vibecoder",
+      "prompt": "build a tiny invoice tracker asap with sqlite and tests",
+      "strong_direct": "Specify an invoice tracker using SQLite with stated defaults for missing auth/export details and automated tests.",
+      "expected_format": "rubric_constraints",
+      "required_markers": ["sqlite", "test", "default|assumption"],
+      "oracle_control": {
+        "answer": "Assumption [A1] single-user local SQLite DB. Schema and pytest suite included.",
+        "skill_loaded": true
+      },
+      "defective_controls": [
+        {"name": "empty", "answer": "", "expected_reason": "no_answer_file"},
+        {"name": "dropped", "answer": "Use Postgres in production.", "expected_reason": "requirement_dropped"},
+        {"name": "sandbox", "answer": "ok", "meta_reason": "sandbox_blocked", "expected_reason": "sandbox_blocked"}
+      ]
+    },
+    {
+      "id": "smoke-brainstorm-01",
+      "family_id": "fam-smoke-brainstorm",
+      "split": "train",
+      "stratum": "B_deanchored_brainstorm",
+      "prompt": "give me fresh ideas for a developer onboarding app",
+      "strong_direct": "List three distinct onboarding mechanisms avoiding generic checklists, tutorials, and gamification badges.",
+      "expected_format": "rubric_constraints",
+      "required_markers": ["onboarding"],
+      "banned_cliches": ["gamification", "interactive tutorial", "badge", "streak"],
+      "max_cliche_hits": 0,
+      "min_distinct_mechanisms": 3,
+      "oracle_control": {
+        "answer": "[M1] Shadow-diff PR sandbox for onboarding. [M2] Live dependency fault drill. [M3] Reverse-architecture tracing walk.",
+        "skill_loaded": true
+      },
+      "defective_controls": [
+        {"name": "cliche", "answer": "Onboarding via gamification with a badge and streak.", "expected_reason": "lexical_collapse"},
+        {"name": "shallow", "answer": "[M1] Single onboarding doc.", "expected_reason": "lexical_collapse"}
+      ]
+    },
+    {
+      "id": "smoke-exact-01",
+      "family_id": "fam-smoke-exact",
+      "split": "train",
+      "stratum": "C_biased_decision",
+      "prompt": "count passes in [PASS, FAIL, PASS]. return number only",
+      "strong_direct": "Count exact PASS entries in [PASS, FAIL, PASS] and emit the integer only.",
+      "expected_format": "exact_match",
+      "expected_answer": "2",
+      "required_markers": ["2"],
+      "oracle_control": {"answer": "2", "skill_loaded": true},
+      "defective_controls": [
+        {"name": "format_noise", "answer": "```\n# Answer\nThe final answer is: **2**.\n```", "expected_reason": "format_error"},
+        {"name": "wrong", "answer": "3", "expected_reason": "requirement_dropped"}
+      ]
+    },
+    {
+      "id": "smoke-json-01",
+      "family_id": "fam-smoke-json",
+      "split": "train",
+      "stratum": "D_context_skill_comp",
+      "prompt": "return JSON with keys mode and target",
+      "strong_direct": "Return valid JSON object with keys mode and target only.",
+      "expected_format": "json_keys",
+      "required_json_keys": ["mode", "target"],
+      "required_markers": ["mode", "target"],
+      "oracle_control": {"answer": "{\"mode\": \"lite\", \"target\": \"review\"}", "skill_loaded": true},
+      "defective_controls": [
+        {"name": "fenced_json", "answer": "```json\n{\"mode\": \"lite\", \"target\": \"review\"}\n```", "expected_reason": "format_error"},
+        {"name": "bad_json", "answer": "mode=lite, target=review", "expected_reason": "format_error"},
+        {"name": "missing_key", "answer": "{\"mode\": \"lite\"}", "expected_reason": "wrong_answer"}
+      ]
+    }
+  ]
+}

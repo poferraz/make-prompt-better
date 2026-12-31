@@ -111,6 +111,28 @@ class ExampleRequirementTests(unittest.TestCase):
         })
         self.assertNotRegex(self.prompts[9], r"750-850|zero product promotion")
 
+    def test_vibecoder_spec_preserves_stack_defaults_and_acceptance_checks(self):
+        self.assert_requirements(10, {
+            "stripe webhooks": r"stripe webhooks",
+            "node worker": r"node worker",
+            "429 rate limits": r"429 rate limits",
+            "minimal diff": r"minimal diff|do not rewrite",
+            "stated defaults": r"\[A1\].{0,40}default",
+            "decision ambiguity": r"\[A_ASK\]",
+            "three point gate": r"\[V1\].+\[V2\].+\[V3\]",
+        })
+        self.assertNotRegex(self.prompts[10], r"(?i)stop at 1500 tokens")
+
+    def test_deanchored_brainstorm_preserves_target_and_orthogonal_mechanisms(self):
+        self.assert_requirements(11, {
+            "habit tracking app": r"habit tracking app",
+            "solo founders": r"solo founders",
+            "de-anchor block": r"\[DE-ANCHOR\]",
+            "orthogonal tags": r"\[M1\].+\[M2\].+\[M3\]",
+            "tail threshold": r"p <= 0\.20",
+            "falsifiable test": r"falsifiable 1-day test",
+        })
+
 
 if __name__ == "__main__":
     unittest.main()
