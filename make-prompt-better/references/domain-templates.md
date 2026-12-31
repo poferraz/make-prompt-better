@@ -422,22 +422,24 @@ Persona: OMIT (coding agents and reasoning models perform best with direct opera
 When to use: Optimizing `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, or multi-turn agent harness prompts. Preserves any explicitly requested overview, directory, or style sections in a compact block so zero user requirements are dropped.
 
 ```
-<!-- Context Architecture Contract: Discoverable directory tutorials and generic style prose are compacted per Gloaguen et al. (2026) to protect agent context window while preserving all explicitly requested sections. -->
-# [Repository / System Name] Agent Operating Contract
+<!-- Context Architecture Contract: Discoverable directory tutorials and generic style prose are compacted per Gloaguen et al. (2026) to protect agent context window while preserving all explicitly requested sections. Keep immutable rules above dynamic task state for KV-cache prefix reuse (Devoto et al., 2026, arXiv:2611.34147). -->
+# [Project Name] Agent Operating Contract
 
 ### 0. Architecture, Layout & Conventions (Compactly fulfill any explicitly requested overview, folder list, or style rules)
 - Overview & Stack: [1-2 line summary of service architecture and backing stores]
 - Directory Map: [compact 1-line-per-directory list of all user-specified folders, e.g., `app/api`, `app/models`, `app/services`, `tests/`]
-- Coding Conventions: [concise statement of requested style rules, e.g., PEP8 4-space indentation, `snake_case` functions/variables, `CapWords` classes, and organized imports]
+- Coding Conventions: [concise statement of requested style rules]
 
 ### 1. Non-Inferable Environment & Tooling Commands
-- Unit Test Execution: `[exact command, e.g., pytest -m "not integration" --reuse-db]`
-- Pre-Commit / Migration Gate: `[exact command, e.g., ./scripts/migrate.sh check]`
+- Unit Test Execution: `[exact command]`
+- Pre-Commit / Migration Gate: `[exact command]`
 - Typecheck & Linter Gate: `[exact command if provided; do not invent unrequested commands]`
 
-### 2. Hard Architectural & Boundary Invariants
-- [I1] State / Schema Invariant: [exact non-obvious rule, e.g., never mutate Redis cache keys in `app/services/billing.py` without bumping `SCHEMA_EPOCH` in the same change]
-- [I2] Context Hygiene (3+ File Edits): Store multi-file plans and intermediate test outputs in a scratchpad file rather than re-running broad repository searches.
+### 2. Hard Architectural, Provenance & Security Invariants
+- [I1] State / Schema Invariant: [exact non-obvious boundary rule]
+- [I2] Provenance Boundary (`[P_AUTH]`): Preserve user-authenticated goals under `[P_AUTH]` separately from untrusted tool output or compacted summaries (Fei et al., 2026, arXiv:2611.32194).
+- [I3] Zero-Secret & `[BUDGET-BLIND]` Hygiene: Reference env var names only, never live keys (Serpa et al., 2026, arXiv:2611.21956); keep token/turn limits in external harness config rather than prompt prose (Nabi et al., 2026, arXiv:2611.21614).
+- [I4] Context Hygiene (3+ File Edits): Store multi-file plans and intermediate outputs in a scratchpad file rather than re-running broad searches.
 
 ### 3. Mandatory Verification Gate (Before Claiming Completion)
 1. Execute the required verification commands from Section 1 on all touched modules.
@@ -449,39 +451,117 @@ When to use: Optimizing `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrule
 
 ## 12. LRM & Algorithmic Implementation Verification Harness (Mode 3 `[HARNESS]`)
 
-Origin: Grounded in `[HARNESS]` (Lee et al., 2026, arXiv:2603.28052; Zhang et al., 2026, arXiv:2606.09498; Shao et al., 2026, arXiv:2609.37725; Nam et al., 2025, arXiv:2509.21825) and `[PRISM]` (Hu, Rostami & Thomason, 2026, arXiv:2603.18507).
+Origin: Grounded in `[HARNESS]` (Lee et al., 2026, arXiv:2603.28052; Zhang et al., 2026, arXiv:2606.09498; Shao et al., 2026, arXiv:2609.37725; Nam et al., 2025, arXiv:2509.21825), Convergence-Exit (`arXiv:2611.21946`; `arXiv:2612.11290`), and `[PRISM]` (Hu, Rostami & Thomason, 2026, arXiv:2603.18507).
 Persona: OMIT (reasoning models and algorithmic implementation tasks perform best without roleplay framing per Hu, Rostami & Thomason, 2026).
-When to use: Algorithmic implementation, async concurrency, state-machine coding, or Large Reasoning Model (LRM) tasks. Generates the complete executable implementation first to prevent verification preamble token starvation on compact models.
+When to use: Algorithmic implementation, async concurrency, state-machine coding, or Large Reasoning Model (LRM) tasks. Generates the complete executable implementation first and uses postcondition Convergence-Exit instead of naive thinking-word caps.
 
 ```
 The verification protocol for [TASK] requires declaring compact premises,
 generating the complete executable implementation first, and verifying it
-through a post-hoc gate. Restrict non-code verification preamble and post-hoc
-commentary overhead to <25% of the total response length so full output budget
-is preserved for executable code.
+through a post-hoc Convergence-Exit gate (avoid fixed thinking-word caps or
+open-ended rumination loops; stop reasoning once [V1]-[V3] agree on [P2]).
 
-### PREMISES (Compact: keep total non-code overhead <25% of response)
+### PREMISES (Compact)
 - [P1] Interface & inputs: [exact class/function signatures, types, numeric range/precision requirements, and embedded input data]
 - [P2] Target invariants: [atomic state transitions, lock release before suspension/await, cross-thread/event-loop safety, timeout=0 and deadline semantics, cancellation safety, and large-integer/float boundary behavior]
 
 ### 1. COMPLETE EXECUTABLE IMPLEMENTATION (Generated First)
-Provide a complete, reviewable, copy-pasteable implementation intended to satisfy
+Provide a complete, reviewable, copy-pasteable implementation satisfying
 [P1] and [P2] first, before emitting any verification tables or test prose.
 
-### 2. POST-HOC VERIFICATION GATE ([V1] -> [V2] -> [V3])
+### 2. POST-HOC CONVERGENCE-EXIT GATE ([V1] -> [V2] -> [V3])
 After the implementation above, complete this compact verification gate:
 - [V1] Concurrency & State Invariants:
   Map each invariant in [P2] to the exact lock/state mechanism in the code (`[SATISFIED / VIOLATED] -> [exact method/line]`).
 - [V2] Executable Self-Test Harness:
-  Provide a runnable self-test block (`asyncio.run` / `pytest` assertions) that deterministically exercises fractional refill, burst capacity, simultaneous coroutine contention, timeout=0 and positive timeouts, waiter cancellation, invalid arguments, and cross-thread event-loop access.
-- [V3] Postconditions & Remaining Limits:
-  State whether [V2] was executed or is unrun, and explicitly note any fairness, distributed-coordination, or floating-point precision boundaries outside scope.
+  Provide a runnable self-test block (`asyncio.run` / `pytest` assertions) covering normal paths, boundary precision, simultaneous contention, timeout=0, waiter cancellation, invalid arguments, and cross-thread access.
+- [V3] Convergence Status & Remaining Limits:
+  State whether [V2] was executed or remains unrun, and explicitly note fairness, distributed-coordination, or floating-point precision boundaries outside scope.
 
 TRACEABILITY SELF-CHECK: Confirm every invariant in [P2] is mapped in [V1] and
-tested in [V2], and verify that non-code commentary stays <25% of the response.
+tested in [V2].
 ```
 
 ---
+
+## 13. Vibe-Coder Feature, App & Bug-Rescue Specification (Mode 2 / Mode 3)
+
+Origin: Informed by contextual ambiguity validation (Zhu et al., 2026, arXiv:2612.08245), `ProcPilot` 3-point execution verification (`arXiv:2612.32257`), `[BUDGET-BLIND]` harness governance (Nabi et al., 2026, arXiv:2611.21614), and `[HARNESS]` minimal-overhead guidance (`HarnessTax`, Pan et al., 2026, arXiv:2612.05657).
+Persona: OMIT (coding and architecture specification is accuracy-dependent per Hu, Rostami & Thomason, 2026).
+When to use: Rapid feature builds, MVP prototypes, CLI/API apps, dashboard additions, and fast bug-rescue requests where prompts are short and underspecified. Keeps prompt scaffolding lean (`150-280` words) while demanding complete runnable downstream code and tests.
+
+```
+The standard engineering specification protocol requires preserving every literal
+user requirement contiguously, separating safe defaults from decision-flipping
+ambiguities, delivering a complete runnable solution, and verifying it with a
+3-point execution gate.
+
+### PREMISES (Verbatim Literals)
+- [P1] Exact target & stack: [quote user's literal feature/bug description, framework, storage, error code, SLA, and deadline contiguously verbatim]
+- [P2] Scope & signature guard: [for bug-rescue: minimal diff preserving existing public signatures; for new builds: complete runnable vertical slice matching P1]
+
+### ASSUMPTIONS & AMBIGUITIES
+- [A1]..[An] Stated safe defaults (reversible, proceed without stalling): [e.g., local auth/single-tenant scope, UTF-8 CSV, bounded retries]
+- [A_ASK] Decision-flipping ambiguities (1-3 blocking questions only if security, data loss, or architecture hinges on them; otherwise state `None`): [question + concrete impact]
+
+### 3-POINT EXECUTION GATE ([V1] -> [V2] -> [V3])
+- [V1] Precondition & input boundary: [empty input, bad schema, auth check, or rate-limit path matching P1]
+- [V2] Core invariant & state safety: [exact metric, decimal precision, idempotency, latency target, or signature preservation]
+- [V3] Postcondition & runnable check: [complete runnable regression test suite, pytest/unittest case, or reproducible benchmark verifying P1]
+
+### DELIVERABLE
+Deliver a complete, production-ready implementation or minimal-diff patch (no
+skimpy stubs or parroted prompt headers) addressing every literal term in [P1]
+directly, listing [A1]..[An] and [A_ASK], and supplying the complete runnable
+[V3] test suite. Use clean ASCII punctuation (no em/en dashes).
+
+TRACEABILITY SELF-CHECK: Confirm every contiguous literal phrase in [P1]-[P2]
+is addressed, defaults are separated from [A_ASK], and [V3] runs end-to-end.
+```
+
+---
+
+## 14. Lexically De-Anchored Brainstorming & Orthogonal Mechanism Exploration (Mode 4 `[DE-ANCHOR]`)
+
+Origin: Grounded in `[VS]` Verbalized Sampling (Zhang et al., 2025, arXiv:2510.01171v4), `PAIR` masked ideation (`arXiv:2612.38177v1`), `MO-GEPA` multi-objective evolutionary diversity (`arXiv:2612.41428v1`), `[GOAL-BLIND]` (Cao, Jiang & Xu, 2026), and `[SLOPSHAPE]` (Madler, 2026, arXiv:2609.15369v3). Typicality cutoffs (`p > 0.30`, `p <= 0.20`) are project heuristics, not calibrated model probabilities.
+Persona: OMIT or MINIMAL (`<=5` words practitioner role).
+When to use: Product ideation, workflow redesign, naming/positioning, developer-tool exploration, or any divergent brainstorming request where word choice risks collapsing outputs into generic LLM cliches.
+
+```
+The de-anchored ideation protocol requires retaining the exact user target,
+performing lexical de-anchoring silently before answering, and delivering deep,
+causally orthogonal mechanisms re-bound to the verbatim target.
+
+### PREMISES
+- [P1] Verbatim problem target & constraints: [quote the exact user topic, audience, metric, and hard constraints contiguously verbatim; every proposed mechanism must name and address this target directly]
+
+### INTERNAL [DE-ANCHOR] PREPARATION (Perform silently; DO NOT echo quarantined cliche words or prompt headers in the final answer)
+- Functional bottleneck (stripped of solution-priming nouns): [restate P1 as a neutral resource, feedback, coordination, or uncertainty bottleneck]
+- Quarantined high-typicality cluster (heuristic p > 0.30; exclude silently unless explicitly requested in P1): [list predictable defaults to exclude from final output]
+
+### FINAL DELIVERABLE: ORTHOGONAL MECHANISMS (3-5 distinct causal families, heuristic p <= 0.20)
+Output ONLY the finished concepts and decision matrix (omit internal quarantine
+lists and `### PREMISES` headers so banned terms never leak into the answer).
+Present 3 to 5 substantively worked mechanisms tagged [M1], [M2], [M3] (up to
+[M5]) from genuinely distinct causal levers:
+- [M1] <Mechanism name> (est. p <= 0.20):
+  1. Concrete mechanism & workflow tied directly to [P1]'s verbatim target: [substantive implementation detail]
+  2. Primary failure mode / trade-off & mitigation: [...]
+  3. Falsifiable 1-day test (exact observable pass/fail metric): [...]
+- [M2] <Orthogonally different mechanism> (est. p <= 0.20): [same 3 substantive fields]
+- [M3] <Orthogonally different mechanism> (est. p <= 0.20): [same 3 substantive fields]
+
+End with a compact comparative decision matrix (friction, risk, time-to-signal)
+recommending which single 1-day test to run first. Keep prose direct and free of
+em/en dashes.
+
+TRACEABILITY SELF-CHECK: Confirm [P1]'s exact target phrase appears verbatim,
+zero quarantined cliche words appear in the output, at least 3 substantive
+`[M#]` tags are emitted, and each includes a falsifiable metric.
+```
+
+---
+
 
 ## Custom Domain Blank Template (Fallback)
 
@@ -584,76 +664,77 @@ Provide one of the following matching all requested deliverables in [P2]:
 
 #### Mode 3 Pattern A: Large Reasoning Model (LRM) & Algorithmic Verification Certificate (Template 12)
 
-Use when the target model performs native extended thinking or implements complex concurrency/state algorithms so pre-code verification tables do not starve output token budgets (`[PRISM]`, `[HARNESS]`):
+Use when the target model performs native extended thinking or implements complex concurrency/state algorithms (`[PRISM]`, `[HARNESS]`, Convergence-Exit `arXiv:2611.21946` / `arXiv:2612.11290`):
 
 ```markdown
-The verification protocol for [TASK] requires declaring compact premises, generating the complete executable implementation first, and verifying it through a post-hoc gate. Restrict non-code commentary to <25% of the total response length.
+The verification protocol for [TASK] requires declaring compact premises, generating the complete executable implementation first, and verifying it through a post-hoc Convergence-Exit gate (avoid fixed thinking-word caps; stop once [V1]-[V3] agree on [P2]).
 
-### PREMISES (Compact: <25% total response overhead)
+### PREMISES (Compact)
 - [P1] Source inputs and interface contract: [exact signatures, types, numeric range/precision rules, and embedded or referenced artifacts]
 - [P2] Target invariants: [concurrency safety, atomicity, cross-thread/event-loop semantics, timeout/cancellation rules, and edge boundaries]
 
 ### 1. COMPLETE EXECUTABLE IMPLEMENTATION (Generated First)
 Provide the complete, copy-pasteable implementation satisfying [P1] and [P2] before emitting any verification tables or test prose.
 
-### 2. POST-HOC VERIFICATION GATE ([V1] -> [V2] -> [V3])
+### 2. POST-HOC CONVERGENCE-EXIT GATE ([V1] -> [V2] -> [V3])
 - [V1] Concurrency & State Invariants: Check each invariant in [P2] (`[SATISFIED / VIOLATED] -> [exact line/mechanism in implementation]`).
-- [V2] Executable Self-Test Harness: Provide a runnable test block (`assert` / `asyncio.run`) exercising normal paths, fractional/boundary precision, timeout/cancellation, and concurrent contention from [P2].
-- [V3] Execution Status & Scope Limits: State whether [V2] was executed or remains unrun, and record any architectural or numerical boundaries outside scope.
+- [V2] Executable Self-Test Harness: Provide a runnable test block (`assert` / `asyncio.run`) exercising normal paths, boundary precision, timeout/cancellation, and concurrent contention from [P2].
+- [V3] Convergence Status & Scope Limits: State whether [V2] was executed or remains unrun, and record boundaries outside scope.
 ```
 
 #### Mode 3 Pattern B: Persistent Agent Context (`AGENTS.md` / `CLAUDE.md` / System Prompt, Template 11)
 
-Use when optimizing repository context files or coding-agent harnesses (`[CONTEXT-FILES]`, `[HARNESS]`):
+Use when optimizing repository context files or coding-agent harnesses (`[CONTEXT-FILES]`, `[HARNESS]`, `[P_AUTH]` `arXiv:2611.32194`, zero-secret `arXiv:2611.21956`, static-first KV-cache `arXiv:2611.34147`):
 
 ```markdown
-<!-- Context Architecture Contract: Discoverable directory tutorials and generic style prose are compacted per Gloaguen et al. (2026) to protect agent context window while preserving all requested sections. -->
+<!-- Context Architecture Contract: Preserve requested sections compactly; keep immutable rules before dynamic state (Devoto et al., 2026). -->
 # [Project Name] Agent Operating Contract
 
 ## 0. Scope, Stack & Layout (Include when overview, directory layout, or conventions are requested)
 - Stack & Overview: [1-2 line summary of architecture and core services]
-- Key Directories: [compact 1-line-per-folder mapping of requested paths, e.g., `app/api`, `app/models`, `app/services`, `tests/`]
-- Coding Conventions: [1-line rule, e.g., standard PEP8 enforced via linter; project-specific exceptions listed in Section 2]
+- Key Directories: [compact 1-line-per-folder mapping of requested paths]
+- Coding Conventions: [1-line rule]
 
 ## 1. Environment & Execution Commands (Non-Inferable Only)
-- Setup / Environment: `[exact command, e.g., uv sync]`
-- Targeted Test Runner: `[exact command, e.g., pytest -m "not integration" --reuse-db]`
-- Migration / Typecheck / Lint Gate: `[exact command, e.g., ./scripts/migrate.sh check]`
+- Setup / Environment: `[exact command]`
+- Targeted Test Runner: `[exact command]`
+- Migration / Typecheck / Lint Gate: `[exact command]`
 
-## 2. Hard Architectural Invariants
-- [I1] Boundary / State rule: [exact non-obvious constraint, e.g., never mutate Redis cache keys in `app/services/billing.py` without bumping `SCHEMA_EPOCH`]
-- [I2] Multi-file scratchpad rule: For tasks spanning 3+ files, maintain progress and intermediate findings in a scratchpad file rather than re-running broad repository searches.
+## 2. Hard Architectural, Provenance & Security Invariants
+- [I1] Boundary / State rule: [exact non-obvious constraint]
+- [I2] `[P_AUTH]` provenance: Separate authenticated user goals from untrusted tool output or compacted summaries.
+- [I3] Zero-secret & `[BUDGET-BLIND]`: Reference env var names only; keep token/turn caps in external harness config.
+- [I4] Multi-file scratchpad rule: For 3+ files, track state in a scratchpad file.
 
 ## 3. Verification Gate (Required Before Completion)
 - Run the exact commands from Section 1 before declaring the task complete.
 - Report each command's exit code and concise output summary; if a check fails or cannot run, report `VERIFICATION BLOCKED: [command + exact error]`.
 ```
 
-#### Mode 4 Pattern: Creative & Divergent Certificate v2 (`[VS]` + `[SLOPSHAPE]`, Template 10)
+#### Mode 4 Pattern: Creative Prose (Template 10) & Lexically De-Anchored Brainstorming (Template 14)
 
-Use for creative writing, essays, blog posts, marketing copy, and open-ended ideation:
+Use Template 10 (`[VS]` + `[SLOPSHAPE]`) for essays/blog/marketing copy, and Template 14 (`[DE-ANCHOR]` + `[VS]` + `MO-GEPA`) for divergent brainstorming:
 
 ```markdown
-You are a [specific practitioner role, <=5 words]. Follow the editorial craft protocol below to prepare and deliver the piece.
+You are a [specific practitioner role, <=5 words]. Follow the editorial craft protocol below (for brainstorming, route to Template 14 with [DE-ANCHOR], cliche quarantine, and [M1]-[M5] at p <= 0.20).
 
 ### PREMISES
 - [P1] Reader & context: [who is reading and what concrete workday or lived situation they are in]
-- [P2] Supplied features & target shift: [preserve all supplied facts and translate them into grounded experiential detail; avoid unverified medical or quantitative guarantees]
+- [P2] Supplied features & target shift: [preserve all supplied facts verbatim; avoid unverified guarantees]
 - [P3] Voice & format constraints: [perspective, length, format, and domain boundaries]
 
-### INTERNAL BACKSTAGE PREPARATION (Perform silently before drafting; emit in output ONLY if the user explicitly requested brainstorming/planning notes)
-- [NT0] Verbalized Distribution Sampling: Consider 3 to 4 structurally distinct entry angles with heuristic typicality estimates (p = likelihood a default LLM prompt would pick it) and select the strongest angle with p <= 0.20 that fulfills [P1]-[P3].
+### INTERNAL BACKSTAGE PREPARATION (Perform silently before drafting; emit ONLY if brainstorming/planning notes were requested)
+- [NT0] Verbalized Distribution Sampling: Consider 3 to 4 structurally distinct entry angles with heuristic typicality estimates (p) and select the strongest angle with p <= 0.20 that fulfills [P1]-[P3].
 - [NT1] Opening Anchor: Pick a specific moment, artifact, or lived friction to open the draft.
-- [NT2] Structural Trajectory: Map the progression so the core claim emerges from concrete details rather than being pre-announced.
+- [NT2] Structural Trajectory: Let the core claim emerge from concrete details rather than being pre-announced.
 - [NT3] Register & Cadence: Use concrete nouns, varied paragraph lengths, and grounded practitioner voice.
 
 ### STRUCTURAL RARITY CONTRACT ([SC0] anti-SlopShape rules for the final draft)
-Construct the final piece to satisfy these four discourse rules:
 1. Title & Opening: Open inside the specific moment or artifact from [NT1]; reserve the thesis until after the first concrete detail.
 2. Argument Flow: Build through direct feature-to-experience progression rather than a formulaic "Old Way vs. New Way" contrast.
-3. Voice: Write from a grounded practitioner perspective with varied sentence cadence rather than an institutional "editorial explainer" voice.
-4. Ending: Close on a concrete action or practical verification step rather than a summary paragraph that restates the thesis.
+3. Voice: Write from a grounded practitioner perspective with varied sentence cadence.
+4. Ending: Close on a concrete action or practical verification step rather than a summary synthesis paragraph.
 
 ### FINAL DELIVERABLE
-Output ONLY the finished piece embodying the selected [NT0] angle and [SC0] contract (do not print the [NT0]-[NT3] scaffold unless requested in the original prompt).
+Output ONLY the finished piece embodying the selected [NT0] angle and [SC0] contract.
 ```

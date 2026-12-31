@@ -2,14 +2,14 @@
 
 ## Repository Purpose
 
-This repository is a research-informed prompt, context, and harness optimization skill (`v4.5.3`). It groups fourteen papers into eleven principles and project-specific adaptations; publication status and host behavior vary. The repo serves as an installable skill and standalone reference.
+This repository is a research-informed prompt, context, and harness optimization skill (`v4.5.3`). It organizes verified papers and late-2026 updates into eleven principle groups and project-specific adaptations; publication status and host behavior vary. The repo serves as an installable skill and standalone reference.
 
 ## File Organization
 
 - `make-prompt-better/SKILL.md`: Core optimization workflow (under 500 lines, universal frontmatter)
-- `make-prompt-better/references/domain-templates.md`: 12 domain certificate templates
-- `make-prompt-better/references/research-principles.md`: Quick-reference for 11 principle groups citing 14 papers
-- `make-prompt-better/references/examples.md`: 9 before/after transformations
+- `make-prompt-better/references/domain-templates.md`: 14 domain certificate templates
+- `make-prompt-better/references/research-principles.md`: Quick-reference for 11 principle groups citing verified research papers
+- `make-prompt-better/references/examples.md`: 11 before/after transformations
 - `docs/`: Essential installation, usage, testing and release guides
 - `README.md`: Project overview with research links and cross-tool install instructions
 - `install.sh`: One-command installer for all major coding agent skill directories
@@ -21,14 +21,14 @@ Internal plans, audits, drafts and generated outputs belong under `.private/`. T
 - **Requirement preservation (`[REQ-PRESERVE]`)**: Preserve every user-requested deliverable, sub-question, output ordering rule, and decision-relevant operational constraint (budget, latency, timeline, target audience). When optimizing `CLAUDE.md` / `AGENTS.md`, fulfill any explicitly requested overview/layout/style items compactly (`Section 0`, `<= 5` lines) rather than silently deleting them.
 - **No dashes as punctuation**: No em/en dashes as sentence punctuation anywhere. Use commas, colons, semicolons. Hyphens in compounds (goal-blind, semi-formal) are fine.
 - **Universal cross-tool compatibility**: `SKILL.md` frontmatter must contain only `name` and a single-line quoted `description` starting with `"Use when..."` (no colons or multi-line YAML folding markers that break cross-runtime parsers).
-- **Attribution is paramount**: Cite methodological rules and distinguish a paper's measured result from this project's adaptation. The eleven principle groups include fourteen cited papers.
+- **Attribution is paramount**: Cite methodological rules and distinguish a paper's measured result from this project's adaptation. The eleven principle groups cite verified primary sources.
 - **Goal-blind**: Strip evaluative pressure, sycophancy triggers, and presupposed verdicts from prompt templates while retaining operational constraints.
 - **Positive recipes over prohibitions**: Express template rules as positive structural contracts and observable-predicate conditionals rather than bare "Do NOT" anti-pattern lists (avoid the negative prohibition trap).
 - **Progressive disclosure**: `SKILL.md` under 500 lines. Heavy content goes in `references/`.
 
 ## Adding a New Domain Template
 
-1. The current contract requires exactly 12 numbered templates. Propose an expansion before changing the count; update `AGENTS.md`, the skill, README, and CI together if the contract is deliberately revised.
+1. The current contract requires exactly 14 numbered templates. Propose an expansion before changing the count; update `AGENTS.md`, the skill, README, and CI together if the contract is deliberately revised.
 2. When an expansion is accepted, open `make-prompt-better/references/domain-templates.md` and follow the established pattern:
    - Authority-framed preamble (per Geng et al., 2025)
    - PREMISES with `[P1]`, `[P2]` identifiers (per Zhang, Hu et al., 2026)

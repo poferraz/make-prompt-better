@@ -638,3 +638,109 @@ When essential product information is missing for a grounded platform mention, a
 - **Preserved the full brief:** The rewrite keeps 800 words, the engineering blog, the requested topic, Hacker News ambition and developer-platform signup purpose. Neutral framing removes promises of success rather than removing commercial intent (Cao, Jiang & Xu, 2026; Zhang, Hu et al., 2026).
 - **Grounded promotional content:** Product facts and the signup destination must come from the user; invented incidents, audience specifics and unsupported benefits are not substituted (Ugare & Chandra, 2026).
 - **Kept creative preparation internal:** Angle sampling and structural guidance remain project heuristics informed by Zhang et al. (2025) and Madler (2026), not independently measured guarantees for this article or reasons to alter its requirements.
+
+---
+
+### Example 10: Vibe-Coder Feature & Bug-Rescue Specification (Template 13)
+
+**Task Classification:** Vibe-Coder Build / Bug-Rescue (Mode 2 / Template 13)
+**Persona Decision:** OMIT. Engineering specification and bug fixes are accuracy-dependent tasks (Hu, Rostami & Thomason, 2026).
+
+#### Original Prompt
+
+```
+add retry handling for stripe webhooks in my node worker because 429 rate limits keep dropping events, fix fast without rewriting the worker and stop at 1500 tokens
+```
+
+#### Problems Identified
+
+1. **Preserve verbatim literals and minimal scope:** Keep `stripe webhooks`, `node worker`, `429 rate limits`, and no full rewrite explicitly in `[P1]`/`[P2]` (Zhang, Hu et al., 2026).
+2. **Separate safe defaults from blocking ambiguities:** Record explicit `[A1..An]` reversible defaults (exponential backoff, jitter, max attempts) and surface `[A_ASK]` only for architecture-flipping questions like dead-letter storage (Zhu et al., 2026, arXiv:2612.08245).
+3. **Apply `[BUDGET-BLIND]` hygiene:** Move self-counted token caps (`stop at 1500 tokens`) out of prompt prose into external harness config (Nabi et al., 2026, arXiv:2611.21614).
+4. **Add 3-point execution verification:** Verify preconditions, invariants, and a runnable regression test (`ProcPilot`, arXiv:2612.32257).
+
+#### Optimized Prompt
+
+```
+The standard engineering specification protocol requires preserving every literal
+user requirement, separating safe defaults from decision-flipping ambiguities,
+and verifying the change with a 3-point execution check.
+
+### PREMISES
+- [P1] Exact target: Add retry handling for `stripe webhooks` in the existing `node worker` where `429 rate limits` drop events.
+- [P2] Scope guard: Minimal diff preserving existing public worker signatures and handler interfaces; do not rewrite the worker.
+
+### ASSUMPTIONS & AMBIGUITIES
+- [A1] Default retry policy: Exponential backoff with bounded jitter, honoring `Retry-After` headers, capped at 5 attempts before marking failed.
+- [A2] Default idempotency assumption: Downstream event handlers key deduplication by Stripe event ID.
+- [A_ASK] Dead-letter persistence: Should exhausted events persist to an existing database table, a queue DLQ, or structured error logs? (Decision-flipping only if event replay SLA requires durable storage.)
+
+### 3-POINT EXECUTION GATE ([V1] -> [V2] -> [V3])
+- [V1] Precondition: Classify HTTP `429 rate limits` (and transient 5xx) as retryable while failing fast on 400 signature errors.
+- [V2] Invariant: Preserve webhook payload integrity, existing handler signature, and monotonic backoff bounds without dropping retryable events silently.
+- [V3] Postcondition / regression test: Supply a runnable Node test simulating two `429 rate limits` followed by HTTP 200 and asserting event delivery plus terminal handling on exhausted retries.
+
+### DELIVERABLE
+Deliver the complete, runnable minimal patch addressing `stripe webhooks` and `429 rate limits` directly (no skimpy stubs or parroted prompt headers), list [A1]-[A2] and [A_ASK], and include the complete runnable [V3] test suite.
+
+TRACEABILITY SELF-CHECK: Confirm every literal term in [P1]-[P2] is addressed, defaults are separated from [A_ASK], and [V3] tests `429 rate limits`.
+```
+
+#### What Changed and Why
+
+- **Preserved every engineering literal:** `stripe webhooks`, `node worker`, `429 rate limits`, and minimal-diff scope survive verbatim (Zhang, Hu et al., 2026).
+- **Separated `[A1..An]` from `[A_ASK]`:** Execution proceeds with reversible retry defaults while surfacing the single durable-DLQ question (Zhu et al., 2026).
+- **Removed self-counted token anxiety:** Replaced `stop at 1500 tokens` with lean prompt framing and complete runnable deliverables per `[BUDGET-BLIND]` (Nabi et al., 2026).
+
+---
+
+### Example 11: Lexically De-Anchored Product Brainstorming (Template 14)
+
+**Task Classification:** Divergent Ideation (Mode 4 / Template 14 `[DE-ANCHOR]`)
+**Persona Decision:** OMIT. Neutral problem abstraction reduces stereotype and cliche priming (PAIR, arXiv:2612.38177; Hu, Rostami & Thomason, 2026).
+
+#### Original Prompt
+
+```
+brainstorm 3 fresh ideas for a habit tracking app for solo founders so it's not boring gamification
+```
+
+#### Problems Identified
+
+1. **Retain verbatim target while masking solution-priming nouns:** Keep `habit tracking app` and `solo founders` verbatim in `[P1]`, while performing noun-stripped abstraction inside silent `[DE-ANCHOR]` preparation (`PAIR`, arXiv:2612.38177).
+2. **Quarantine high-typicality cliches silently:** Exclude `p > 0.30` defaults (`streaks`, `badges`, `points`, `leaderboards`, `gamification`, generic chatbot nudges) internally so the final answer never echoes banned words.
+3. **Require substantive orthogonal `[M#]` mechanisms with falsifiable tests:** Emit `[M1]`, `[M2]`, `[M3]` from heuristic `p <= 0.20` (`[VS]`, Zhang et al., 2025; `MO-GEPA`, arXiv:2612.41428), each tied back to `habit tracking app` for `solo founders` with a concrete workflow, failure mode, 1-day test, and comparative matrix.
+
+#### Optimized Prompt
+
+```
+The de-anchored ideation protocol requires retaining the exact user target,
+performing lexical de-anchoring silently before answering, and delivering deep,
+causally orthogonal mechanisms re-bound to the verbatim target.
+
+### PREMISES
+- [P1] Verbatim problem target: Fresh concepts for a `habit tracking app` built for `solo founders` facing high context-switching and zero team accountability, without generic gamification.
+
+### INTERNAL [DE-ANCHOR] PREPARATION (Perform silently; DO NOT echo quarantined words or prompt headers in the answer)
+- Functional bottleneck (noun-stripped): Sustain low-friction behavioral repetition across irregular high-stakes schedules without external managers or novelty decay.
+- Quarantined high-typicality cluster (heuristic p > 0.30; exclude silently): streaks, badges, points, leaderboards, gamification, daily push reminders, generic AI coach chat.
+
+### FINAL DELIVERABLE: ORTHOGONAL MECHANISMS (heuristic p <= 0.20)
+Output ONLY 3 substantively worked mechanisms tagged [M1], [M2], [M3] from
+distinct levers (environmental constraint, asset commitment, artifact
+side-effect), omitting internal quarantine notes and `### PREMISES` headers:
+- [M1] <Name> (est. p <= 0.20): concrete workflow applied to the `habit tracking app` for `solo founders`, failure mode and mitigation, and a falsifiable 1-day test with an observable metric.
+- [M2] <Orthogonally different mechanism> (est. p <= 0.20): same 3 substantive items.
+- [M3] <Orthogonally different mechanism> (est. p <= 0.20): same 3 substantive items.
+
+End with a compact comparative decision matrix (friction, risk, time-to-signal)
+recommending which single 1-day test to run first.
+
+TRACEABILITY SELF-CHECK: Confirm `habit tracking app` and `solo founders` appear verbatim, zero quarantined cliche words appear in the output, and all 3 `[M#]` tags include falsifiable tests.
+```
+
+#### What Changed and Why
+
+- **Separated literal target retention from noun-stripped ideation:** Avoids dropping `habit tracking app` / `solo founders` while breaking LLM probability collapse (`PAIR`, arXiv:2612.38177; Zhang et al., 2025).
+- **Operationalized cliche quarantine and orthogonal levers:** Explicitly excludes the `p > 0.30` cluster and requires `[M1]-[M3]` from distinct causal families with falsifiable 1-day tests (`MO-GEPA`, arXiv:2612.41428).
+

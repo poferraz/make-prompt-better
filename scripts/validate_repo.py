@@ -32,8 +32,8 @@ def validate(root=ROOT):
         raise ValueError('SKILL.md must fit the 15000-byte entrypoint budget')
     templates = (root / 'make-prompt-better/references/domain-templates.md').read_text(encoding='utf-8')
     headings = re.sub(r'```.*?```', '', templates, flags=re.S)
-    if len(re.findall(r'^## \d+\. .+$', headings, re.M)) != 12:
-        raise ValueError('Exactly 12 domain templates are required')
+    if len(re.findall(r'^## \d+\. .+$', headings, re.M)) != 14:
+        raise ValueError('Exactly 14 domain templates are required')
     for name in CORE_FILES:
         path = root / name
         content = path.read_text(encoding='utf-8')

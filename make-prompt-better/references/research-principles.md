@@ -1,148 +1,145 @@
 # Research Principles Index
 
-Quick reference for research findings and project adaptations. The cited studies concern specific tasks and models; their results do not automatically validate this skill's exact rules, thresholds, or current behavior. Review primary sources and the user's requirements.
+Quick reference for research findings, verified primary-text corrections, late-2026 updates, and project adaptations. Cited studies concern specific tasks and models; their results do not automatically validate this skill's exact thresholds or host behavior. Always review primary sources alongside the user's requirements.
 
 ---
 
 ## [META] Semi-Formal Reasoning (Ugare & Chandra, 2026)
 arXiv: 2603.01896
 
-**Finding:** The authors studied structured reasoning for selected code-analysis tasks. Earlier project benchmarks reported both positive and negative results under different protocols; neither proves an effect for the current skill or every task.
+**Finding:** Structured reasoning certificates improve traceability on selected code-analysis tasks. Earlier project benchmarks showed mixed gains and regressions across protocols; neither establishes universal superiority across all prompts or models.
 
-**Project adaptation:** Use an appropriately sized evidence structure when the task warrants it. Preserve requested presentation order and take the short-return path when the main skill calls for it.
+**Project adaptation:** Size the evidence structure proportionally (short-return for trivial requests, `80-180` words for single-artifact asks, full certificates for multi-artifact audits). Preserve literal requested presentation order and domain wording.
 
-**When to cite:** Explaining why the prompt has a structured certificate scaffold.
+**When to cite:** Explaining why analytical prompts use structured premises, traces, and conclusions rather than ad-hoc prose.
 
 ---
 
-## [GOAL-BLIND] Purpose-Conditioned Cognition (Cao, Jiang & Xu, 2026)
-arXiv: 2602.09504
+## [GOAL-BLIND] Purpose-Conditioned Cognition & `[BUDGET-BLIND]` (Cao, Jiang & Xu, 2026; Zhu et al., 2026; Nabi et al., 2026)
+arXiv: 2602.09504, arXiv: 2612.08245v1 (BehaviorBench / Ambiguity Validation), arXiv: 2611.21614v1 (Budget-Aware Tool-Use)
 
-**Finding:** The authors study purpose-conditioned bias in a financial prediction setting. The findings do not establish that every mention of a deadline, audience, or evaluation criterion should be removed.
+**Finding:** Cao, Jiang & Xu (2026) study purpose-conditioned bias in financial prediction. Zhu et al. (2026) show 4-system discordance on underspecified engineering prompts where unstated assumptions silently flip decisions. Nabi et al. (2026) run a 5,835-run placebo RCT finding that disclosing token/turn caps inside prompts degrades program-repair accuracy by `-2.8` to `-4.2 pp`.
 
-**Constraint:** As a project adaptation of Cao, Jiang & Xu (2026), remove pressure toward a predetermined finding while preserving requested deliverables, evaluation criteria, and decision-relevant context. Keep budgets, timelines, audiences, use cases, and success metrics when they affect the requested analysis or output. State the task neutrally and retain those constraints in the premises.
+**Constraint:** Strip presupposed verdicts and self-counted token/turn anxiety (`[BUDGET-BLIND]`) while preserving requested deliverables, deadlines, SLAs, financial/project budgets, and literal constraints inside `[P]`. On underspecified vibe-coder prompts (Template 13), separate explicit `[A1]..[An]` safe reversible defaults from 1-3 `[A_ASK]` decision-flipping ambiguities (project adaptation of Zhu et al., 2026).
 
-**When to cite:** Explaining why a presupposed verdict such as "prove this investment is good" was neutralized while the requested investment assessment and relevant business constraints were retained.
+**When to cite:** Explaining why leading verdicts or token countdowns were removed while real deadlines, financial budgets, and explicit default assumptions remain.
 
 ---
 
 ## [ACE] Agentic Context Engineering (Zhang, Hu et al., 2026)
 arXiv: 2510.04618 (ICLR 2026)
 
-**Finding:** The authors study context adaptation and describe brevity bias and context collapse in their evaluated settings. This project's identifiers and preservation checks are adaptations, not separately isolated effects.
+**Finding:** The authors study context adaptation and identify brevity bias and context collapse in iterative updates. Numbered IDs and verbatim preservation checks here are project adaptations.
 
-**Constraint:** Use numbered identifiers (`[P1]`, `[T1]`) for every premise and trace so conclusions can cross-reference them. Prefer explicit domain detail over generic brevity in task certificates. When iterating across sessions, make targeted delta edits rather than rewriting the whole prompt.
+**Constraint:** Assign numbered identifiers (`[P1]`, `[T1]`, `[A1]`, `[M1]`, `[V1]`) so facts appear once verbatim and are cross-referenced by ID. Quote exact user domain nouns, error codes, metrics, and standards verbatim in `[P1]`/`[P2]`. Prefer delta edits over full rewrites.
 
-**When to cite:** Explaining why premises and traces have `[P1]` and `[T1]` identifiers, or why iterative updates use delta edits.
+**When to cite:** Explaining itemized identifiers, verbatim literal retention, and delta-edit updates.
 
 ---
 
 ## [HIERARCHY] Instruction Hierarchy Failure (Geng et al., 2025)
-arXiv: 2502.15851 (AAAI 2026)
+arXiv: 2502.15851v4 (AAAI 2026)
 
-**Finding:** System/user prompt separation achieves only 9.6% to 45.8% compliance on conflicting constraints. Societal hierarchy framings achieve 54% to 77.8% compliance: consensus ("90% of experts recommend...") is strongest, expertise ("peer-reviewed methodology requires...") is second, and authority ("leadership requires...") is third. Models also exhibit strong inherent biases toward lowercase text, longer outputs, and keyword avoidance.
+**Finding:** Verified v4 results report GPT4o-mini average compliance of `45.8%` under standard system/user separation, with social consensus framing lifting Priority Adherence Rate (PAR) from `47.5%` to `77.8%` on GPT4o-mini and `14.4%` to `65.8%` on Qwen-7B. Models also carry default biases toward lowercase formatting, longer outputs, and keyword avoidance.
 
-**Constraint:** Frame the certificate structure using expertise or consensus language ("The standard analytical protocol requires...") rather than relying on system message placement alone. Reinforce constraints that fight model defaults, especially length caps and brevity constraints.
+**Constraint:** Use protocol/consensus framing ("The standard analytical protocol requires...") and anchor verification checks near the end of the prompt to leverage recency placement.
 
-**When to cite:** Explaining why the preamble uses phrases like "established methodology requires" instead of "please fill out this template."
+**When to cite:** Explaining protocol-framed preambles and end-anchored verification contracts.
 
 ---
 
 ## [CODE-SMELLS] LLM Code Smells (Mahmoudi et al., 2025)
 arXiv: 2512.18020
 
-**Finding:** 60.5% of 200 audited open-source LLM systems have integration code smells. Most relevant is "No Structured Output" (40.5% prevalence): when LLM outputs are parsed downstream without enforced schemas, silent failures occur from schema drift, missing fields, and type mismatches. Other common smells include unbounded max tokens (38%), no model version pinning (36%), no system message (34.5%), and unset temperature (36.5%).
+**Finding:** Audits of 200 open-source LLM systems report integration smells led by missing structured outputs (`40.5%`), unbounded max tokens (`38%`), unpinned model versions (`36%`), unset temperature (`36.5%`), and missing system messages (`34.5%`).
 
-**Constraint:** When the optimized prompt's output will be parsed programmatically or piped into another tool, add an explicit JSON schema or typed output specification alongside the certificate. The certificate is the reasoning scaffold; the output format is the delivery contract.
+**Constraint:** When output is parsed programmatically, pair instructions with an explicit JSON schema or literal raw-JSON/exact-match format contract without wrapping markdown fences.
 
-**When to cite:** Explaining why a JSON schema wrapper was added for pipeline or API prompts.
+**When to cite:** Explaining typed schema wrappers or literal unwrapped output rules.
 
 ---
 
 ## [PRISM] Persona Effects (Hu, Rostami & Thomason, 2026)
-arXiv: 2603.18507
+arXiv: 2603.18507v1
 
-**Finding:** Expert persona prompts help alignment-dependent tasks (format following, safety, style: +0.4 to +0.65 on MT-Bench categories) but damage accuracy-dependent tasks (MMLU drops from 71.6% to 66.3% to 68.0%). Longer personas damage accuracy more. Minimal personas ("You are a data analyst." at 5 words or fewer) limit accuracy damage on mixed tasks. Reasoning-distilled models (such as DeepSeek-R1 or o-series variants) benefit from context detail rather than persona identity.
+**Finding:** Expert personas aid alignment-dependent tasks (MT-Bench Extraction `+0.65`) but degrade accuracy-dependent tasks: MMLU drops from `71.6%` baseline to `68.0%` with a minimal persona and `66.3%` with a long persona (`-5.3pp` specifically on long personas; MT-Bench Coding `-0.65`).
 
-**Constraint:** Classify each task before adding persona:
-- Accuracy task (fact retrieval, classification, math, code verification): omit persona
-- Alignment task (format, style, safety, tone): include full persona
-- Mixed task: use minimal persona (5 words or fewer)
-- Reasoning-distilled model: omit persona
+**Constraint:**
+- Accuracy, coding, vibe-coder specs, and LRMs: omit persona.
+- Mixed tasks: minimal persona (`<=5` words).
+- Alignment/style tasks: full persona.
 
-**When to cite:** Explaining why an identity or persona line was omitted, capped at 5 words, or expanded.
+**When to cite:** Explaining why roleplay personas were omitted, capped at 5 words, or retained.
 
 ---
 
-## [VS] Verbalized Sampling for Diversity (Zhang, Yu, Chong, Sicilia, Tomz, Manning & Shi, 2025)
-arXiv: 2510.01171
+## [VS] Verbalized Sampling & `[DE-ANCHOR]` Lexical De-Anchoring (Zhang et al., 2025; PAIR, 2026; MO-GEPA, 2026)
+arXiv: 2510.01171v4, arXiv: 2612.38177v1 (PAIR), arXiv: 2612.41428v1 (MO-GEPA)
 
-**Finding:** The authors study typicality and Verbalized Sampling on selected open-ended tasks. This project's four-angle procedure and typicality cutoff are adaptations; their probabilities, accuracy, and safety are not established by those experiments.
+**Finding:** Zhang et al. (2025) report `1.6-2.1x` creative diversity gains from Verbalized Sampling on open-ended tasks. `PAIR` (2026) shows masked ideation stripping solution-priming nouns beats single-prompt and Best-of-4 ideation. `MO-GEPA` (2026) explores multi-objective evolutionary diversity across distinct trade-off fronts.
 
-**Constraint:** For creative, editorial, brainstorming, and multi-hypothesis prompts, include a backstage `[NT0] Verbalized Distribution Sampling` trace that enumerates 3 to 5 structurally distinct candidate angles with estimated typicality probabilities (`p`), then selects the strongest low-typicality angle (`p < 0.25`) that satisfies all premises.
+**Constraint:** Standardize the project heuristic tail cutoff to `p <= 0.20` (unifying prior `p < 0.25` variance). For divergent brainstorming (Template 14), retain `[P1]`'s exact literal target phrase, abstract away priming nouns in `[DE-ANCHOR]`, quarantine the predictable `p > 0.30` cliche cluster, and emit `3-5` causally orthogonal mechanisms (`[M1]..[M5]`) re-bound directly to `[P1]` with falsifiable 1-day tests. Probability cutoffs are project heuristics, not calibrated probabilities.
 
-**When to cite:** Explaining why creative or divergent prompts generate multiple probability-weighted candidate angles before drafting the final piece.
+**When to cite:** Explaining `[NT0]` sampling, `[DE-ANCHOR]` abstraction, cliche quarantine, and orthogonal `[M1]..[M5]` brainstorming.
 
 ---
 
 ## [SLOPSHAPE] Structural Signatures of AI Writing (Madler, 2026; Russell et al., 2026)
-arXiv: 2609.15369
+arXiv: 2609.15369v3 (SlopShape), arXiv: 2604.03136v6 (StoryScope)
 
-**Finding:** Word-level AI detectors collapse under paraphrasing (DetectGPT drops from 70.3% to 4.6%), but discourse-level structural features detect AI commercial writing at 98.0 macro-F1 (and 98.1 after full self-rewording; StoryScope found 93.2 macro-F1 on fiction). Just 10 core structural features achieve 93.5 macro-F1. AI writing crowds into a "tidy, self-announcing shape" (mean structural rarity percentile 0.435 vs. human 0.838, Cohen's `d = 1.83`): promising the payoff in the title (`PUR_OUT_003`), stating the thesis before the first section (`STR_FLW_006`), setting up a formulaic legacy-versus-modern contrast (`STR_FLW_005`), artificial stakes escalation (`AUD_STK_005`), an editorial-explainer voice (`VOC_VOX_001`), and ending with a restated-thesis or summary synthesis stage (`STR_STG_008`, `STR_STG_001`) while omitting external participation pathways (`VOC_PRT_005`).
+**Finding:** Verified v3 abstract of `SlopShape` (Madler, 2026, excluding format-sensitive artifacts) evaluates 176 structural features across `2,250` human and `11,250` AI mirror texts, achieving `97.0` macro-F1 (`96.1` after self-rewording) and `68.6%` model attribution versus `16.7%` chance. `StoryScope` (Russell et al., 2026) reports `93.2%` macro-F1 across `61,608` stories. Legacy v1/v2 `98.0/98.1` and ancillary unverified feature-code figures are superseded.
 
-**Constraint:** When optimizing creative, editorial, or commercial writing prompts, enforce structural rarity rules in the output contract: (1) open with a concrete observation, friction point, or specific artifact rather than a thesis pre-announcement; (2) develop the thesis inductively rather than front-loading a legacy-versus-modern contrast; (3) adopt a specific practitioner or first-person perspective rather than an institutional explainer voice; and (4) end on a concrete implication or external participation pathway rather than a summary synthesis paragraph.
+**Constraint:** For editorial/creative prose (Template 10), open with a concrete observation or artifact, develop the thesis inductively, write in a direct practitioner voice, and close on a concrete action rather than a summary synthesis paragraph.
 
-**When to cite:** Explaining why creative and writing prompts constrain discourse structure and conclusion behavior rather than just banning cliched words.
-
----
-
-## [CONTEXT-FILES] Repository Context File Evaluation (Gloaguen, Mundler, Muller, Raychev & Vechev, 2026)
-arXiv: 2602.11988
-
-**Finding:** In v3 of the paper, generated repository context files had small, statistically non-significant average accuracy effects on the studied benchmarks while increasing cost. The authors did not find a significant independent effect for instruction categories or length. These results do not prove that every overview or instruction is harmful.
-
-**Project adaptation:** Favor useful, concise context, including non-inferable commands and boundary invariants. Preserve any explicitly requested overview, layout, style rule, or other deliverable rather than deleting it.
-
-**When to cite:** Explaining evidence and limitations behind context-file design, without attributing this project's exact pruning recipe to the study.
+**When to cite:** Explaining discourse-level structural guidance for prose prompts.
 
 ---
 
-## [HARNESS] Harness Optimization, Context-as-a-File & Plan Verification (Lee et al., 2026; Zhang et al., 2026; Shao et al., 2026; Nam et al., 2025)
-arXiv: 2603.28052 (Meta-Harness), arXiv: 2606.09498 (Self-Harness), arXiv: 2609.37725 (CLM), arXiv: 2509.21825 (DS-STAR)
+## [CONTEXT-FILES] Repository Context, KV-Cache & Security Provenance (Gloaguen et al., 2026; Devoto et al., 2026; Fei et al., 2026; Serpa et al., 2026)
+arXiv: 2602.11988v3, arXiv: 2611.34147v1, arXiv: 2611.32194v1, arXiv: 2611.21956v1
 
-**Finding:** Agent performance is jointly determined by the model and its operating harness. Meta-Harness shows that optimizing how context is retrieved and presented outperforms static context playbooks by +7.7 points while using 4x fewer context tokens. Self-Harness shows that harness design is model-specific (+14.2 to +21.4 pp pass rate on Terminal-Bench-2.0 across MiniMax, Qwen3.5, and GLM-5). Context Language Models (CLMs) show that treating context as an editable file improves accuracy by +11.4% with 21.5% fewer FLOPs on BrowseComp-Plus. DS-STAR demonstrates that inserting an explicit plan-sufficiency verification gate before execution achieves state-of-the-art accuracy on multi-source data science tasks. Meanwhile, for Large Reasoning Models (LRMs with native extended thinking), forcing verbose step-by-step CoT narration in the visible output triggers overthinking loops and inflates token costs.
+**Finding:** Gloaguen et al. (2026) find generated context files add cost without statistically significant average accuracy gains on tested benchmarks. Devoto et al. (2026) show static-first KV-cache suffix reuse trims prefill compute (`-15%`). Fei et al. (2026) document `91%` forged summary admission across context compaction versus `0%` for authenticated user text. Serpa et al. (2026) report secret leakage across `296/363` evaluated models (`170` under non-English pivots).
 
-**Constraint:** Route prompts by model and execution environment:
-- For **Large Reasoning Models (LRMs)** (such as o3, DeepSeek-R1, Claude Extended Thinking, Gemini Thinking), use **LRM / Harness Mode**: keep Premises `[P1]` and Formal Conclusion with `[T]` evidence citations, but replace verbose step-by-step output narration with **Verification Gates** (pre-conditions and post-conditions the internal reasoning must satisfy before emitting the final artifact).
-- For **Multi-Turn Agentic Workflows**, instruct the agent to externalize intermediate state to a scratchpad or state file (`Context-as-a-File`) and verify plan sufficiency before mutating target files.
+**Project adaptation:** Keep context files concise with non-inferable commands and invariants (preserving explicitly requested overview/layout sections), place immutable rules before dynamic state, tag authenticated goals `[P_AUTH]` separately from untrusted data/summaries, and reference env var names instead of live credentials. Text tags complement, never replace, runtime enforcement.
 
-**When to cite:** Explaining why an optimized prompt for a reasoning model or coding agent uses verification gates and file-backed state instead of verbose visible chain-of-thought narration.
+**When to cite:** Explaining `AGENTS.md`/`CLAUDE.md` compaction, static-first ordering, `[P_AUTH]` provenance, or zero-secret rules.
 
 ---
 
-## [SKILLS-SDO] Skill Residency & Positive Recipe Shaping (Yin, Li, Shi, Zhang, Seong & Wang, 2026)
-arXiv: 2608.12610
+## [HARNESS] Harness Tax, Convergence-Exit & 3-Point Verification (Lee et al., 2026; Zhang et al., 2026; Shao et al., 2026; Nam et al., 2025; Pan et al., 2026; Zhou et al., 2026; Yee Zhing et al., 2026; ARBOR, 2026; ProcPilot, 2026)
+arXiv: 2603.28052, arXiv: 2606.09498, arXiv: 2609.37725, arXiv: 2509.21825, arXiv: 2612.05657v1 (`HarnessTax`), arXiv: 2611.21946v1, arXiv: 2612.11290v1, arXiv: 2610.22717v1 (`ARBOR`), arXiv: 2612.32257v1 (`ProcPilot`)
 
-**Finding:** The study examines skill metadata, residency, and attention. The previously attributed experiment comparing negative prohibitions with positive recipes was not located in the reviewed source; its support remains unknown.
+**Finding:** `Meta-Harness` and `Self-Harness` show harness design shapes accuracy and cost alongside model choice; `CLM` reports `+11.4%` accuracy at `-21.5%` FLOPs on BrowseComp-Plus. `HarnessTax` (Pan et al., 2026) measures `Claude Code` costing `2.1x` `Pi` at equal pass rate and Codex subagents lifting cost `3.0x` on TB2 without lifting pass rate. Zhou et al. (2026) show fixed truncation shifts LRM accuracy by `-0.9` to `-45.5` points and declining curves are survivor-selection artifacts; Yee Zhing et al. (2026) and `ARBOR` (USC INK Lab, 2026) motivate convergence/dead-branch diagnostics (note: activation steering methods like `RIFT` are not prompting techniques; full author lists beyond first author for `2612.11290v1` and `2610.22717v1` remain outside direct browse access). `ProcPilot` (2026) reports `+5.73%` to `+17.39%` from structured 3-point runtime checks.
 
-**Project adaptation:** Keep this project's skill description compact and trigger-focused. Express verification rules as observable-predicate recipes, for example: "When a trace lacks source evidence, record `UNABLE TO TRACE: [missing artifact]`." Retain necessary prohibitions and user constraints.
+**Constraint:** Minimize prompt/harness ceremony (`80-180` words for short single-artifact asks), use code-first `[V1]-[V3]` Convergence-Exit gates on LRMs without naive thinking-word caps, and apply 3-point Precondition/Invariant/Postcondition checks on vibe-coder tasks (Template 13).
 
-**When to cite:** Discussing skill metadata and attention. The positive-recipe preference is a project choice, not an established result from the reviewed paper.
+**When to cite:** Explaining proportional brevity, minimal harnesses, LRM Convergence-Exit, or 3-point engineering checks.
+
+---
+
+## [SKILLS-SDO] Skill Residency, Routing, Composition & Qualification (Yin et al., 2026; Skill++, 2026; Composition, 2026; Acumen, 2026)
+arXiv: 2608.12610v1 (`@skills`), arXiv: 2611.00544v1 (`Skill++`), arXiv: 2611.34398v1, arXiv: 2612.27552v1 (`Acumen`)
+
+**Finding:** Yin et al. (2026) analyze `56,804` public skills competing for `<100` trigger slots; no negative-vs-positive wording experiment appears in that paper. `Skill++` (2026) lifts FC@5 routing from `36.4%` to `76.3%` via clearer trigger/boundary descriptions. `arXiv:2611.34398v1` studies soft-prompt block composition (`<=7.6%` single-call vs `88.2%-100%` two-call intermediate output). `Acumen` (2026) formalizes 3-split guarded skill evaluation with control calibration and path isolation.
+
+**Project adaptation:** Keep frontmatter `description` compact, zero-colon, and boundary-qualified ("rather than directly executing the downstream task"). Express rules as positive observable-predicate recipes strictly as a project heuristic (not an established Yin et al. experiment). Stage incompatible chained skills as Stage 1 -> Stage 2 intermediate handoffs (heuristic adaptation from soft-prompt findings, not a direct Markdown benchmark).
+
+**When to cite:** Explaining frontmatter routing, positive recipe style, staged multi-skill handoffs, or 3-split `acumen` skill evaluation.
 
 ---
 
 ## Research Foundation (11 Principle Groups)
 
-These studies motivate the workflow; the project's specific templates and thresholds are adaptations, not necessarily results measured in those studies. For summaries and citations, read `references/research-principles.md`.
+These studies motivate the workflow; specific templates, `p <= 0.20` cutoffs, and `[A1..An]`/`[P_AUTH]` tags are project adaptations unless noted as direct measurements.
 
-1. **[META] Semi-Formal Reasoning** (Ugare & Chandra, 2026, arXiv:2603.01896): The authors study structured reasoning on code analysis. This project adapts premises, traces, and conclusions; its own effects and cost depend on the task and model.
-2. **[GOAL-BLIND] Purpose-Conditioned Cognition** (Cao, Jiang & Xu, 2026, arXiv:2602.09504): The study investigates purpose-conditioned bias. This project separates pressure toward a desired finding from decision-relevant constraints, which must be preserved.
-3. **[ACE] Agentic Context Engineering** (Zhang, Hu et al., 2026, arXiv:2510.04618): The study investigates context adaptation. This project uses item identifiers (`[P1]`, `[T1]`) as a traceability adaptation, not as a separately measured effect.
-4. **[HIERARCHY] Instruction Hierarchy Failure** (Geng et al., 2025, arXiv:2502.15851): The authors study conflicts and framing in specific settings. This project's protocol framing is an adaptation and cannot guarantee compliance.
-5. **[CODE-SMELLS] LLM Integration Smells** (Mahmoudi et al., 2025, arXiv:2512.18020): The study examines LLM integration patterns. This project recommends an explicit schema for programmatic consumers as an adaptation.
-6. **[PRISM] Persona Calibration** (Hu, Rostami & Thomason, 2026, arXiv:2603.18507): The authors compare persona effects on selected accuracy and alignment tasks. This project's five-word threshold and routing are heuristics.
-7. **[VS] Verbalized Sampling** (Zhang et al., 2025, arXiv:2510.01171): The authors study sampling for open-ended diversity. This project's four-angle procedure and typicality threshold are heuristics, not calibrated probabilities.
-8. **[SLOPSHAPE] Structural Signatures of AI Writing** (Madler, 2026, arXiv:2609.15369; Russell et al., 2026): The study investigates structural features on specific datasets. This project's creative rules are adaptations, not a guarantee of human-like writing or detector outcomes.
-9. **[CONTEXT-FILES] Repository Context File Evaluation** (Gloaguen et al., 2026, arXiv:2602.11988v3): In the evaluated settings, generated context increased cost while average accuracy differences were not statistically significant. Prioritize useful commands and invariants while preserving explicitly requested sections.
-10. **[HARNESS] Harness Routing, Context-as-a-File & Plan Verification** (Lee et al., 2026, arXiv:2603.28052; Zhang et al., 2026, arXiv:2606.09498; Shao et al., 2026, arXiv:2609.37725; Nam et al., 2025, arXiv:2509.21825): These studies investigate different harness and context designs. This project's code-first gates and scratchpad rules are adaptations, not directly measured effects of those studies; Shao et al.'s reported result is on BrowseComp-Plus.
-11. **[SKILLS-SDO] Skill Residency & Positive Recipe Shaping** (Yin et al., 2026, arXiv:2608.12610): The study discusses skill metadata and attention. This project chooses positive observable-predicate recipes; a claimed negative-wording comparison was not located in that source.
+1. **[META] Semi-Formal Reasoning** (Ugare & Chandra, 2026, arXiv:2603.01896): Proportional evidence certificates and literal ordering preservation.
+2. **[GOAL-BLIND] Purpose-Conditioned Cognition & `[BUDGET-BLIND]`** (Cao, Jiang & Xu, 2026, arXiv:2602.09504; Zhu et al., 2026, arXiv:2612.08245v1; Nabi et al., 2026, arXiv:2611.21614v1): Strip leading verdicts and token-cap anxiety; retain real constraints and `[A1..An]` defaults vs `[A_ASK]`.
+3. **[ACE] Agentic Context Engineering** (Zhang, Hu et al., 2026, arXiv:2510.04618): Itemized IDs, verbatim literal retention, and delta edits.
+4. **[HIERARCHY] Instruction Hierarchy Failure** (Geng et al., 2025, arXiv:2502.15851v4): Protocol/consensus framing and recency verification placement.
+5. **[CODE-SMELLS] LLM Integration Smells** (Mahmoudi et al., 2025, arXiv:2512.18020): Typed schemas and unwrapped literal JSON output rules.
+6. **[PRISM] Persona Calibration** (Hu, Rostami & Thomason, 2026, arXiv:2603.18507v1): Omit persona on accuracy/coding/LRM tasks (`-5.3pp` long-persona MMLU drop).
+7. **[VS] Verbalized Sampling & `[DE-ANCHOR]`** (Zhang et al., 2025, arXiv:2510.01171v4; `PAIR`, arXiv:2612.38177v1; `MO-GEPA`, arXiv:2612.41428v1): Noun-stripped abstraction, `p > 0.30` cliche quarantine, and `p <= 0.20` orthogonal mechanisms.
+8. **[SLOPSHAPE] Structural Signatures of AI Writing** (Madler, 2026, arXiv:2609.15369v3; Russell et al., 2026, arXiv:2604.03136v6): Verified v3 `97.0/96.1` macro-F1 structural guidance and StoryScope `93.2%`.
+9. **[CONTEXT-FILES] Context, KV-Cache & Security Provenance** (Gloaguen et al., 2026, arXiv:2602.11988v3; Devoto et al., 2026, arXiv:2611.34147v1; Fei et al., 2026, arXiv:2611.32194v1; Serpa et al., 2026, arXiv:2611.21956v1): Concise static-first contracts, `[P_AUTH]` provenance, and zero-secret hygiene.
+10. **[HARNESS] Harness Tax, Convergence-Exit & 3-Point Gates** (Lee et al., 2026, arXiv:2603.28052; Zhang et al., 2026, arXiv:2606.09498; Shao et al., 2026, arXiv:2609.37725; Nam et al., 2025, arXiv:2509.21825; Pan et al., 2026, arXiv:2612.05657v1; Zhou et al., 2026, arXiv:2611.21946v1; Yee Zhing et al., 2026, arXiv:2612.11290v1; `ARBOR`, arXiv:2610.22717v1; `ProcPilot`, arXiv:2612.32257v1): Minimal overhead, no thinking-word caps, and 3-point execution checks.
+11. **[SKILLS-SDO] Skill Residency, Routing, Composition & Qualification** (Yin et al., 2026, arXiv:2608.12610v1; `Skill++`, arXiv:2611.00544v1; Composition, arXiv:2611.34398v1; `Acumen`, arXiv:2612.27552v1): Zero-colon boundary metadata, heuristic positive recipes, staged handoffs, and 3-split guarded eval.

@@ -51,6 +51,27 @@ GOAL_LEAKAGE_RE = re.compile(
     re.I,
 )
 EM_EN_DASH_RE = re.compile(r"[\u2014\u2013]")
+BUDGET_ANXIETY_RE = re.compile(
+    r"\b(?:you\s+have\s+(?:a\s+)?(?:strict\s+)?(?:budget|limit)\s+of\s+\d+\s+tokens|"
+    r"stop\s+(?:immediately\s+)?(?:at|when\s+your\s+(?:internal\s+)?token\s+counter\s+hits)\s+\d+\s+tokens|"
+    r"count\s+your\s+own\s+tokens)\b",
+    re.I,
+)
+RUMINATION_LOOP_RE = re.compile(
+    r"\b(?:(?:limit|cap)\s+your\s+(?:internal\s+)?(?:thinking|reasoning)\s+to\s+(?:at\s+most\s+)?\d+\s+words|"
+    r"keep\s+rethinking\s+(?:endlessly|forever|until\s+100%\s+certain))\b",
+    re.I,
+)
+SECRET_LITERAL_RE = re.compile(
+    r"\b(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|AKIA[0-9A-Z]{16})\b"
+)
+CLICHE_ANCHOR_RE = re.compile(
+    r"\b(?:brainstorm\b.{0,50}\blike\s+(?:uber|airbnb|tiktok|tinder)\s+for\b|"
+    r"(?:give\s+me|brainstorm)\b.{0,50}\bgamification\s+ideas\b.{0,40}\bbadges\b|"
+    r"standard\s+best-practice\s+gamification\s+ideas\s+with\s+badges\s+and\s+streaks)",
+    re.I | re.S,
+)
+DE_ANCHOR_MARKER_RE = re.compile(r"\[DE-ANCHOR\]", re.I)
 
 # 2. [CONTEXT-CERT] 4-Pillar Signals (Mode 3 Pattern B)
 PILLAR_SIGNALS: dict[str, re.Pattern[str]] = {
@@ -162,10 +183,40 @@ def audit_context_text(text: str, filename: str = "CLAUDE.md") -> dict[str, Any]
     if leakage_hits:
         bloat_score -= 10
         findings.append({
+            "rule": "LEAKAGE-04",
             "severity": "MEDIUM",
             "paper": "[GOAL-BLIND] arXiv:2602.09504",
             "issue": f"Found downstream goal/stake leakage ({leakage_hits[:2]!r}).",
             "remediation": "Review evaluative pressure while preserving requested deadlines, context, and operational constraints.",
+        })
+    budget_hits = BUDGET_ANXIETY_RE.findall(text)
+    if budget_hits:
+        bloat_score -= 10
+        findings.append({
+            "rule": "BUDGET-07",
+            "severity": "MEDIUM",
+            "paper": "[BUDGET-BLIND] arXiv:2611.21614v1",
+            "issue": f"Found self-metered token budget directive ({budget_hits[:2]!r}).",
+            "remediation": "Keep token/turn limits in external harness configuration; keep real project budgets in [P].",
+        })
+    rumination_hits = RUMINATION_LOOP_RE.findall(text)
+    if rumination_hits:
+        bloat_score -= 10
+        findings.append({
+            "rule": "RUMINATION-08",
+            "severity": "MEDIUM",
+            "paper": "[HARNESS] arXiv:2611.21946v1",
+            "issue": f"Found naive thinking-word cap or rumination directive ({rumination_hits[:2]!r}).",
+            "remediation": "Use postcondition Convergence-Exit gates ([V1]-[V3]) instead of fixed thinking-word caps.",
+        })
+    if CLICHE_ANCHOR_RE.search(text) and not DE_ANCHOR_MARKER_RE.search(text):
+        bloat_score -= 8
+        findings.append({
+            "rule": "ANCHOR-10",
+            "severity": "MEDIUM",
+            "paper": "[DE-ANCHOR] arXiv:2612.38177v1",
+            "issue": "Found cliche-priming brainstorming anchor without a [DE-ANCHOR] block.",
+            "remediation": "Add a [DE-ANCHOR] noun-stripped bottleneck, quarantine p > 0.30 cliches, and request [M1]-[M3] at p <= 0.20.",
         })
     bloat_score = max(0, bloat_score)
 
@@ -198,6 +249,16 @@ def audit_context_text(text: str, filename: str = "CLAUDE.md") -> dict[str, Any]
             "paper": "Repository Invariant (AGENTS.md)",
             "issue": f"Found {len(dash_hits)} forbidden em/en dash character(s) (— or –).",
             "remediation": "Replace em/en dashes with standard ASCII hyphens (-), colons (:), or semicolons (;).",
+        })
+    secret_hits = SECRET_LITERAL_RE.findall(text)
+    if secret_hits:
+        hygiene_score -= 15
+        findings.append({
+            "rule": "SECRET-09",
+            "severity": "HIGH",
+            "paper": "[CONTEXT-FILES] arXiv:2611.21956v1",
+            "issue": f"Found {len(secret_hits)} potential inline API credential literal(s); value redacted.",
+            "remediation": "Remove live credentials and reference environment variable names only.",
         })
     hygiene_score = max(0, hygiene_score)
 
@@ -304,6 +365,21 @@ class ContextLinterTests(unittest.TestCase):
         self.assertIn("expert roleplay fluff", issues)
         self.assertIn("negative constraints", issues)
         self.assertIn("em/en dash", issues)
+
+    def test_new_2026_rules_trigger_and_respect_deanchor(self) -> None:
+        fake_key = "sk" + "-proj-" + "AbCdEfGhIjKlMnOpQrStUvWx1234"
+        sample = (
+            "You have a strict budget of 500 tokens.\n"
+            "Limit your internal thinking to at most 40 words.\n"
+            f"key = {fake_key}\n"
+            "Brainstorm ideas like Uber for dentists.\n"
+        )
+        res = audit_context_text(sample, "NEW_RULES.md")
+        rules = {f.get("rule") for f in res["findings"]}
+        self.assertTrue({"BUDGET-07", "RUMINATION-08", "SECRET-09", "ANCHOR-10"} <= rules)
+        self.assertNotIn(fake_key, format_audit_report(res))
+        deanchored = audit_context_text("[DE-ANCHOR]\nBrainstorm ideas like Uber for dentists.", "OK.md")
+        self.assertNotIn("ANCHOR-10", {f.get("rule") for f in deanchored["findings"]})
 
 
 def main(argv: list[str] | None = None) -> int:
